@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imbé - RS | Guia Interativo de CEP por Bairro</title>
+  <style>
+    :root {
+      --font-display: 'Trebuchet MS', 'Segoe UI Rounded', 'Arial Rounded MT Bold', system-ui, -apple-system, sans-serif;
+      --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 0;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding: 14px;
+      }
+    }
+
+    /* Quadro principal do mapa ilustrado */
+    .map-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      height: 100vh;
+      min-height: 760px;
+      background: #38bdf8;
+      box-shadow: 0 25px 60px -12px rgba(7, 89, 133, 0.65);
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .map-viewport {
+        height: 95vh;
+        max-height: 1120px;
+        border-radius: 32px;
+        border: 6px solid #ffffff;
+      }
+    }
+
+    #imbe-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Polígonos dos Bairros com extrusão 3D estilo Duolingo */
+    .bairro-group {
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease, opacity 0.28s ease;
+    }
+
+    .map-viewport:not(.has-selection) .bairro-group:hover {
+      transform: translateY(-5px);
+      filter: brightness(1.06) drop-shadow(0 8px 8px rgba(15, 23, 42, 0.25));
+    }
+
+    .map-viewport.has-selection .bairro-group:not(.is-selected) {
+      opacity: 0.45;
+      filter: saturate(0.65);
+    }
+
+    .map-viewport.has-selection .bairro-group:not(.is-selected):hover {
+      opacity: 0.82;
+      transform: translateY(-3px);
+    }
+
+    .bairro-group.is-selected {
+      transform: translateY(-12px) scale(1.02);
+      filter: drop-shadow(0 16px 20px rgba(15, 23, 42, 0.42));
+    }
+
+    .bairro-label {
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      pointer-events: none;
+      paint-order: stroke fill;
+      stroke-linejoin: round;
+      transition: opacity 0.2s ease;
+    }
+
+    .bairro-group.is-selected .bairro-label {
+      opacity: 0;
+    }
+
+    /* Animação suave das ondas */
+    @keyframes waveDrift {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(-7px); }
+    }
+
+    .wave-anim {
+      animation: waveDrift 4.2s ease-in-out infinite;
+    }
+    .wave-anim:nth-child(even) {
+      animation-delay: -2.1s;
+    }
+
+    /* Controles superiores direitos */
+    .top-controls {
+      position: absolute;
+      top: 86px;
+      right: 16px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .duo-pill-btn {
+      font-family: var(--font-display);
+      background: #ffffff;
+      color: #0f172a;
+      border: 2.5px solid #e2e8f0;
+      box-shadow: 0 4px 0 #cbd5e1, 0 8px 16px rgba(15, 23, 42, 0.18);
+      border-radius: 16px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .duo-pill-btn:hover {
+      background: #f8fafc;
+    }
+
+    .duo-pill-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .duo-pill-btn.reset-btn {
+      background: #fef08a;
+      border-color: #eab308;
+      box-shadow: 0 4px 0 #ca8a04, 0 8px 16px rgba(15, 23, 42, 0.2);
+      color: #713f12;
+    }
+
+    .helper-hint {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #bae6fd;
+      color: #0c4a6e;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 14px;
+      max-width: 175px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.18);
+      pointer-events: none;
+    }
+
+    /* Drawer / Menu rápido de 25 Bairros */
+    .bairros-drawer {
+      position: absolute;
+      top: 132px;
+      right: 16px;
+      z-index: 45;
+      width: min(295px, 84vw);
+      max-height: 62vh;
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      box-shadow: 0 6px 0 #94a3b8, 0 20px 35px rgba(15, 23, 42, 0.32);
+      border-radius: 22px;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+    }
+
+    .bairros-drawer.open {
+      display: flex;
+    }
+
+    .drawer-header {
+      padding: 10px 14px;
+      background: #f1f5f9;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .drawer-list {
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+      transition: background 0.15s ease;
+    }
+
+    .drawer-item:hover {
+      background: #e0f2fe;
+    }
+
+    .drawer-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(0, 0, 0, 0.2);
+    }
+
+    .drawer-cep {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 2px 7px;
+      border-radius: 8px;
+    }
+
+    /* Overlay Centralizado de Busca de CEP */
+    .search-overlay {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 40;
+      width: min(360px, 90vw);
+      transform: translate(-50%, -50%) scale(0.88);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .search-overlay.active {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .floating-bairro-badge {
+      font-family: var(--font-display);
+      background: #ffffff;
+      color: #0f172a;
+      border: 3px solid #0ea5e9;
+      box-shadow: 0 5px 0 #cbd5e1, 0 12px 24px rgba(15, 23, 42, 0.28);
+      padding: 7px 16px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .badge-cep-tag {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #475569;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .duo-search-box {
+      background: #ffffff;
+      border: 3.5px solid #cbd5e1;
+      box-shadow: 0 7px 0 #94a3b8, 0 18px 32px rgba(15, 23, 42, 0.34);
+      border-radius: 22px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .duo-search-box:focus-within {
+      border-color: #0ea5e9;
+      box-shadow: 0 7px 0 #0284c7, 0 20px 36px rgba(2, 132, 199, 0.38);
+    }
+
+    .duo-search-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 10px 8px 10px 12px;
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .duo-search-input::placeholder {
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .duo-btn-search {
+      background: #22c55e;
+      color: #ffffff;
+      border: none;
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #15803d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .duo-btn-search:hover {
+      background: #16a34a;
+    }
+
+    .duo-btn-search:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #15803d;
+    }
+
+    /* Lista de sugestões filtradas */
+    .suggestions-box {
+      margin-top: 8px;
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 18px;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.28);
+      overflow: hidden;
+      display: none;
+    }
+
+    .suggestions-box.visible {
+      display: block;
+    }
+
+    .suggestions-header {
+      padding: 7px 12px;
+      background: #f1f5f9;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .suggestions-list {
+      list-style: none;
+      max-height: 168px;
+      overflow-y: auto;
+    }
+
+    .suggestion-item {
+      padding: 9px 12px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1e293b;
+      transition: background 0.15s ease;
+    }
+
+    .suggestion-item:hover {
+      background: #e0f2fe;
+    }
+
+    .suggestion-cep {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 2px 8px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Card de Resultado do CEP */
+    .result-card {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 3px solid #22c55e;
+      box-shadow: 0 6px 0 #16a34a, 0 18px 34px rgba(15, 23, 42, 0.34);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .result-card.visible {
+      display: flex;
+    }
+
+    .result-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #dcfce7;
+      color: #15803d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .result-cep-number {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+
+    .result-street {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 4px;
+    }
+
+    .result-district {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .duo-btn-copy {
+      background: #0ea5e9;
+      color: #ffffff;
+      border: none;
+      border-radius: 13px;
+      padding: 9px 12px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 4px 0 #0369a1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .duo-btn-copy:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0369a1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="mapViewport" class="map-viewport" title="Clique fora de um bairro para voltar ao mapa geral">
+
+    <!-- Controles Superiores Direitos -->
+    <div class="top-controls">
+      <button id="toggleDrawerBtn" type="button" class="duo-pill-btn">
+        <span>📋</span> Lista de Bairros (25)
+      </button>
+      <button id="resetMapBtn" type="button" class="duo-pill-btn reset-btn hidden">
+        <span>🗺️</span> Mapa Geral
+      </button>
+      <div id="helperHint" class="helper-hint">
+        👆 Clique em qualquer <strong>bairro</strong> no mapa para buscar o CEP
+      </div>
+    </div>
+
+    <!-- Menu Rápido com Todos os 25 Bairros -->
+    <div id="bairrosDrawer" class="bairros-drawer" role="region" aria-label="Lista de todos os 25 bairros de Imbé">
+      <div class="drawer-header">
+        <span>Bairros e Localidades (25)</span>
+        <button id="closeDrawerBtn" type="button" style="background:none;border:none;font-weight:900;cursor:pointer;font-size:15px;color:#64748b;">✕</button>
+      </div>
+      <div id="drawerList" class="drawer-list"></div>
+    </div>
+
+    <!-- SVG Ilustrado Completo de Imbé - RS (ViewBox 640 x 980) -->
+    <svg id="imbe-svg" viewBox="0 0 640 980" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Gradiente Oceano Atlântico vibrante -->
+        <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#38bdf8" />
+          <stop offset="40%" stop-color="#0ea5e9" />
+          <stop offset="100%" stop-color="#0284c7" />
+        </linearGradient>
+
+        <!-- Gradiente Continente Verde vibrante -->
+        <linearGradient id="landGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#a3e635" />
+          <stop offset="55%" stop-color="#84cc16" />
+          <stop offset="100%" stop-color="#65a30d" />
+        </linearGradient>
+
+        <!-- Gradiente Lagoa Tramandaí & Canal da Barra -->
+        <linearGradient id="lagoonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7dd3fc" />
+          <stop offset="45%" stop-color="#38bdf8" />
+          <stop offset="100%" stop-color="#0284c7" />
+        </linearGradient>
+
+        <!-- Gradiente Faixa de Areia Dourada -->
+        <linearGradient id="sandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#fef08a" />
+          <stop offset="60%" stop-color="#fde047" />
+          <stop offset="100%" stop-color="#facc15" />
+        </linearGradient>
+
+        <!-- Sombra projetada estilo Duolingo -->
+        <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.25" />
+        </filter>
+
+        <!-- Árvore 3D Turística -->
+        <g id="tree-3d">
+          <ellipse cx="0" cy="14" rx="11" ry="4.5" fill="rgba(20,83,45,0.3)" />
+          <rect x="-2.5" y="2" width="5" height="12" rx="2" fill="#92400e" />
+          <circle cx="0" cy="-4" r="12" fill="#15803d" />
+          <circle cx="-2.5" cy="-6.5" r="9" fill="#22c55e" />
+          <circle cx="-5" cy="-9" r="3.8" fill="#bbf7d0" opacity="0.8" />
+        </g>
+
+        <!-- Crista de Onda Estilizada -->
+        <path id="crest-wave" d="M 0 6 Q 8 -1, 16 6 Q 24 -1, 32 6" fill="none" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round" opacity="0.82" />
+      </defs>
+
+      <!-- 1. OCEANO ATLÂNTICO (LADO LESTE E FOZ SUL) -->
+      <rect x="0" y="0" width="640" height="980" fill="url(#oceanGrad)" />
+
+      <!-- Cristas de Ondas Animadas no Oceano -->
+      <g id="ocean-waves-layer">
+        <use href="#crest-wave" x="545" y="135" class="wave-anim" />
+        <use href="#crest-wave" x="585" y="190" class="wave-anim" />
+        <use href="#crest-wave" x="530" y="250" class="wave-anim" />
+        <use href="#crest-wave" x="575" y="315" class="wave-anim" />
+        <use href="#crest-wave" x="515" y="380" class="wave-anim" />
+        <use href="#crest-wave" x="565" y="445" class="wave-anim" />
+        <use href="#crest-wave" x="498" y="515" class="wave-anim" />
+        <use href="#crest-wave" x="558" y="585" class="wave-anim" />
+        <use href="#crest-wave" x="482" y="655" class="wave-anim" />
+        <use href="#crest-wave" x="545" y="725" class="wave-anim" />
+        <use href="#crest-wave" x="468" y="795" class="wave-anim" />
+        <use href="#crest-wave" x="455" y="865" class="wave-anim" />
+        <use href="#crest-wave" x="385" y="925" class="wave-anim" />
+      </g>
+
+      <!-- Espuma branca da arrebentação ao longo de toda a costa de Imbé -->
+      <path d="M 552 0 L 434 836 Q 426 862, 405 872" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" opacity="0.58" />
+      <path d="M 544 0 L 426 832 Q 418 855, 398 864" fill="none" stroke="#bae6fd" stroke-width="5" stroke-linecap="round" opacity="0.85" />
+
+      <!-- 2. CONTINENTE VERDE (OESTE / ÁREA RURAL DE IMBÉ) -->
+      <path d="M 0 0 L 526 0 L 414 845 L 0 845 Z" fill="url(#landGrad)" />
+
+      <!-- Território de Tramandaí - RS (Abaixo do Canal da Barra, lado Sul) -->
+      <path d="M 0 902 L 386 902 Q 402 925, 392 980 L 0 980 Z" fill="#fef08a" />
+      <path d="M 0 912 L 372 912 Q 384 934, 376 980 L 0 980 Z" fill="#65a30d" />
+      <!-- Espuma na praia de Tramandaí (Sul da Barra) -->
+      <path d="M 398 912 Q 406 942, 396 980" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.55" />
+
+      <!-- 3. LAGOA TRAMANDAÍ E CANAL DA BARRA DESAGUANDO NO OCEANO -->
+      <!-- Margem de areia da Lagoa Tramandaí e do Canal -->
+      <path d="M 0 535 L 78 535 Q 138 565, 138 665 Q 138 758, 96 838 L 404 838 L 386 906 L 0 906 Z" fill="#fef08a" />
+      <!-- Corpo d'água da Lagoa Tramandaí fluindo pelo Canal da Barra até o mar -->
+      <path d="M 0 546 L 70 546 Q 126 574, 126 665 Q 126 752, 86 846 L 416 846 L 396 898 L 0 898 Z" fill="url(#lagoonGrad)" />
+
+      <!-- Ondas na Lagoa Tramandaí e no Canal da Barra -->
+      <use href="#crest-wave" x="28" y="610" class="wave-anim" />
+      <use href="#crest-wave" x="56" y="685" class="wave-anim" />
+      <use href="#crest-wave" x="26" y="758" class="wave-anim" />
+      <use href="#crest-wave" x="58" y="864" class="wave-anim" />
+      <use href="#crest-wave" x="205" y="866" class="wave-anim" />
+      <use href="#crest-wave" x="342" y="866" class="wave-anim" />
+
+      <!-- Rótulo Geográfico: Lagoa Tramandaí -->
+      <g transform="translate(62, 650)">
+        <rect x="-54" y="-16" width="108" height="32" rx="12" fill="#0369a1" opacity="0.82" />
+        <text x="0" y="-2" font-family="Trebuchet MS, sans-serif" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">Lagoa</text>
+        <text x="0" y="11" font-family="Trebuchet MS, sans-serif" font-size="11.5" font-weight="800" fill="#bae6fd" text-anchor="middle">Tramandaí</text>
+      </g>
+
+      <!-- Rótulo Geográfico: Canal da Barra -->
+      <g transform="translate(362, 872)">
+        <rect x="-46" y="-11" width="92" height="22" rx="11" fill="#0c4a6e" opacity="0.88" />
+        <text x="0" y="4" font-family="Trebuchet MS, sans-serif" font-size="10.5" font-weight="800" fill="#e0f2fe" text-anchor="middle">Canal da Barra</text>
+      </g>
+
+      <!-- Rótulo Geográfico: Oceano Atlântico -->
+      <text x="562" y="485" font-family="Trebuchet MS, sans-serif" font-size="15" font-weight="800" fill="#e0f2fe" text-anchor="middle" opacity="0.9" transform="rotate(-82 562 485)">OCEANO ATLÂNTICO</text>
+
+      <!-- 4. FAIXA DE AREIA LITORÂNEA (PRAIA DE IMBÉ) -->
+      <path d="M 518 36 L 542 0 L 556 0 L 432 842 L 392 842 Z" fill="url(#sandGrad)" />
+
+      <!-- 5. BASE EM RELEVO CREME DA PENÍNSULA DE IMBÉ -->
+      <path d="M 278 38 L 520 38 L 404 836 Q 332 856, 250 836 L 204 758 L 194 648 L 136 648 Q 128 605, 140 564 L 204 564 L 246 310 L 278 38 Z"
+            fill="#fef9c3" stroke="#eab308" stroke-width="2.5" filter="url(#cardShadow)" />
+
+      <!-- 6. ELEMENTOS DECORATIVOS TURÍSTICOS (Árvores e Placa Imbé/RS) -->
+      <g id="trees-layer">
+        <use href="#tree-3d" x="188" y="128" />
+        <use href="#tree-3d" x="220" y="175" transform="scale(0.88)" />
+        <use href="#tree-3d" x="72" y="195" />
+        <use href="#tree-3d" x="158" y="255" />
+        <use href="#tree-3d" x="48" y="310" />
+        <use href="#tree-3d" x="195" y="330" transform="scale(0.85)" />
+        <use href="#tree-3d" x="68" y="495" />
+        <use href="#tree-3d" x="166" y="772" />
+      </g>
+
+      <!-- Placa de Madeira Turística "Imbé/RS ❤️" -->
+      <g transform="translate(88, 412) rotate(-5)" filter="url(#cardShadow)">
+        <rect x="-6" y="18" width="12" height="32" rx="3" fill="#92400e" />
+        <rect x="-54" y="-18" width="108" height="44" rx="10" fill="#d97706" stroke="#92400e" stroke-width="3" />
+        <rect x="-50" y="-14" width="100" height="36" rx="7" fill="#f59e0b" />
+        <text x="0" y="5" font-family="Trebuchet MS, sans-serif" font-size="16" font-weight="800" fill="#78350f" text-anchor="middle">Imbé/RS</text>
+        <text x="0" y="19" font-size="12" text-anchor="middle">❤️</text>
+      </g>
+
+      <!-- 7. CAMADA INTERATIVA DOS 25 BAIRROS / LOCALIDADES DE IMBÉ -->
+      <g id="bairros-layer"></g>
+
+      <!-- 8. PONTE GIUSEPPE GARIBALDI (DIVISA IMBÉ <-> TRAMANDAÍ) -->
+      <g id="ponte-garibaldi" filter="url(#cardShadow)">
+        <!-- Pilares na água do canal -->
+        <rect x="266" y="882" width="8" height="16" rx="2" fill="#475569" />
+        <rect x="292" y="882" width="8" height="16" rx="2" fill="#475569" />
+        <!-- Tabuleiro da Ponte conectando Imbé (y=832) a Tramandaí (y=912) -->
+        <rect x="258" y="832" width="48" height="82" rx="7" fill="#334155" />
+        <rect x="262" y="830" width="40" height="80" rx="6" fill="#94a3b8" stroke="#e2e8f0" stroke-width="2" />
+        <!-- Faixa tracejada da rodovia -->
+        <line x1="282" y1="836" x2="282" y2="904" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="6,6" stroke-linecap="round" />
+      </g>
+
+      <!-- Placa Azul Indicativa da Ponte Giuseppe Garibaldi -->
+      <g transform="translate(14, 924)" filter="url(#cardShadow)">
+        <rect x="0" y="0" width="218" height="36" rx="18" fill="#1e40af" />
+        <rect x="2" y="2" width="214" height="30" rx="15" fill="#2563eb" stroke="#93c5fd" stroke-width="1.5" />
+        <path d="M 14 23 L 34 23 M 18 23 L 18 14 Q 24 8, 30 14 L 30 23" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+        <text x="124" y="21" font-family="Trebuchet MS, sans-serif" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">Ponte Giuseppe Garibaldi</text>
+        <!-- Seta apontando para a ponte -->
+        <path d="M 220 16 Q 242 12, 254 -14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+        <polygon points="256,-20 247,-12 257,-9" fill="#ffffff" />
+      </g>
+
+      <!-- Placa de Divisa Municipal: Tramandaí - RS (Sul da Ponte) -->
+      <g transform="translate(328, 938)" filter="url(#cardShadow)">
+        <rect x="-56" y="-14" width="112" height="28" rx="14" fill="#14532d" stroke="#86efac" stroke-width="2" />
+        <text x="0" y="4" font-family="Trebuchet MS, sans-serif" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">Tramandaí - RS</text>
+      </g>
+
+      <!-- 9. HEADER TURÍSTICO SUPERIOR ESQUERDO -->
+      <g transform="translate(16, 14)" filter="url(#cardShadow)">
+        <rect x="0" y="4" width="256" height="66" rx="22" fill="#cbd5e1" />
+        <rect x="0" y="0" width="256" height="66" rx="22" fill="#fffbeb" stroke="#fde68a" stroke-width="2.5" />
+        <!-- Pin Vermelho -->
+        <g transform="translate(32, 32)">
+          <path d="M 0 -19 C -10 -19, -17 -11, -17 -2 C -17 9, 0 21, 0 21 C 0 21, 17 9, 17 -2 C 17 -11, 10 -19, 0 -19 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="2" />
+          <circle cx="0" cy="-3" r="6" fill="#ffffff" />
+        </g>
+        <text x="60" y="31" font-family="Trebuchet MS, sans-serif" font-size="25" font-weight="900" fill="#1e3a8a">Imbé - RS</text>
+        <text x="61" y="49" font-family="system-ui, sans-serif" font-size="10.8" font-weight="700" fill="#0369a1">Uma cidade, muitas histórias!</text>
+        <path d="M 61 55 Q 145 51, 232 55" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+      </g>
+
+      <!-- 10. ROSA DOS VENTOS "N" (CANTO SUPERIOR DIREITO) -->
+      <g transform="translate(592, 46)" filter="url(#cardShadow)">
+        <circle cx="0" cy="3" r="24" fill="#cbd5e1" />
+        <circle cx="0" cy="0" r="24" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+        <text x="0" y="-6" font-family="Trebuchet MS, sans-serif" font-size="11.5" font-weight="900" fill="#1e3a8a" text-anchor="middle">N</text>
+        <polygon points="0,-2 6.5,14 0,10 -6.5,14" fill="#2563eb" />
+      </g>
+
+      <!-- 11. SELO TURÍSTICO INFERIOR DIREITO -->
+      <g transform="translate(454, 902)" filter="url(#cardShadow)">
+        <rect x="0" y="4" width="170" height="62" rx="20" fill="#cbd5e1" />
+        <rect x="0" y="0" width="170" height="62" rx="20" fill="#fffbeb" stroke="#fde68a" stroke-width="2" />
+        <path d="M 16 26 Q 28 16, 40 26 T 64 26" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M 16 37 Q 28 27, 40 37 T 64 37" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" />
+        <text x="115" y="26" font-family="Trebuchet MS, sans-serif" font-size="18.5" font-weight="900" fill="#1e3a8a" text-anchor="middle">Imbé</text>
+        <text x="115" y="40" font-family="system-ui, sans-serif" font-size="8.5" font-weight="700" fill="#0369a1" text-anchor="middle">Natureza, lazer e</text>
+        <text x="115" y="50" font-family="system-ui, sans-serif" font-size="8.5" font-weight="700" fill="#0369a1" text-anchor="middle">qualidade de vida.</text>
+      </g>
+    </svg>
+
+    <!-- OVERLAY CENTRAL DE BUSCA POR CEP NO BAIRRO SELECIONADO -->
+    <div id="searchOverlay" class="search-overlay" role="dialog" aria-label="Pesquisa de CEP no bairro selecionado">
+      <div class="badge-row">
+        <div id="selectedBairroBadge" class="floating-bairro-badge">
+          <span id="selectedBairroDot" style="width:13px;height:13px;border-radius:50%;display:inline-block;border:1.5px solid rgba(0,0,0,0.2);"></span>
+          <span id="selectedBairroTitle">Centro</span>
+          <span id="selectedBairroFaixa" class="badge-cep-tag">94650-050</span>
+        </div>
+      </div>
+
+      <form id="cepSearchForm" class="duo-search-box" autocomplete="off">
+        <input
+          id="streetInput"
+          type="text"
+          class="duo-search-input"
+          placeholder="Digite seu endereço aqui..."
+          aria-label="Digite seu endereço aqui"
+        />
+        <button type="submit" class="duo-btn-search" title="Buscar CEP" aria-label="Buscar CEP">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </form>
+
+      <div id="suggestionsBox" class="suggestions-box">
+        <div class="suggestions-header">
+          <span>Logradouros em <strong id="sugBairroName" style="color:#1e293b;"></strong></span>
+          <span>Selecione</span>
+        </div>
+        <ul id="suggestionsList" class="suggestions-list"></ul>
+      </div>
+
+      <div id="resultCard" class="result-card">
+        <div>
+          <span class="result-tag">CEP Oficial • Imbé/RS</span>
+          <div id="resultCepValue" class="result-cep-number">94650-200</div>
+          <div id="resultStreetName" class="result-street">Avenida Paraguassu</div>
+          <div id="resultBairroInfo" class="result-district">Bairro Centro • Imbé - RS</div>
+        </div>
+        <button id="copyCepBtn" type="button" class="duo-btn-copy">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="copyBtnText">Copiar</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * BASE COMPLETA DOS 25 BAIRROS / LOCALIDADES DE IMBÉ - RS
+     * Coordenadas SVG calibradas no viewBox 640x980:
+     * - Norte no topo (y=42) -> Sul na Barra/Ponte (y=832)
+     * - Oeste/Lagoa à esquerda -> Leste/Oceano à direita
+     * - Dados reais extraídos de Novos_CEPs_Imbe_Contaltec.pdf
+     */
+    const BAIRROS_DATA = [
+      {
+        id: 'area-rural',
+        nome: 'Área Rural de Imbé',
+        faixaCep: '94656-899',
+        corTopo: '#65A30D',
+        corBorda3D: '#3F6212',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#1A2E05',
+        fontSize: 10.5,
+        labelPos: { x: 86, y: 266 },
+        path: 'M 26 244 Q 86 236, 146 244 L 142 288 Q 84 296, 22 288 Z',
+        ruas: [
+          { logradouro: 'Área Rural (Estrada Geral / ERS-786)', cep: '94656-899' }
+        ]
+      },
+      {
+        id: 'imara',
+        nome: 'Imara',
+        faixaCep: '94655-300',
+        corTopo: '#A3E635',
+        corBorda3D: '#65A30D',
+        corTexto: '#1A2E05',
+        strokeTexto: '#ECFCCB',
+        fontSize: 15,
+        labelPos: { x: 398, y: 74 },
+        path: 'M 282 42 L 516 42 L 506 102 Q 392 110, 274 102 Z',
+        ruas: [
+          { logradouro: 'Avenida Beira-Mar (Imara)', cep: '94655-300' },
+          { logradouro: 'Avenida Imara', cep: '94655-310' },
+          { logradouro: 'Avenida Paraguassu (Imara)', cep: '94655-360' },
+          { logradouro: 'Avenida Cariri', cep: '94655-390' },
+          { logradouro: 'Avenida Ianomâni', cep: '94655-380' },
+          { logradouro: 'Avenida Tupi', cep: '94655-348' },
+          { logradouro: 'Rua Guaranis', cep: '94655-318' },
+          { logradouro: 'Rua Xavantes', cep: '94655-340' },
+          { logradouro: 'Rodovia ERS-786 (Imara)', cep: '94655-500' }
+        ]
+      },
+      {
+        id: 'nova-santa-terezinha-norte',
+        nome: 'Nova Sta. Terezinha Norte',
+        faixaCep: '94655-100',
+        corTopo: '#FDE047',
+        corBorda3D: '#CA8A04',
+        corTexto: '#422006',
+        strokeTexto: '#FEF9C3',
+        fontSize: 9.2,
+        labelPos: { x: 332, y: 132 },
+        path: 'M 274 102 Q 332 106, 392 106 L 386 158 Q 326 162, 266 158 Z',
+        ruas: [
+          { logradouro: 'Rodovia ERS-786 (Nova Sta. Terezinha Norte)', cep: '94655-100' },
+          { logradouro: 'Avenida Imara (Nova Sta. Terezinha Norte)', cep: '94655-120' },
+          { logradouro: 'Avenida Paraguassu (Nova Sta. Terezinha Norte)', cep: '94655-150' },
+          { logradouro: 'Rua Bahia', cep: '94655-134' },
+          { logradouro: 'Rua Paraná', cep: '94655-140' },
+          { logradouro: 'Rua Santa Catarina', cep: '94655-148' },
+          { logradouro: 'Rua São Paulo', cep: '94655-138' }
+        ]
+      },
+      {
+        id: 'santa-terezinha-norte',
+        nome: 'Sta. Terezinha Norte',
+        faixaCep: '94655-200',
+        corTopo: '#FACC15',
+        corBorda3D: '#A16207',
+        corTexto: '#422006',
+        strokeTexto: '#FEF9C3',
+        fontSize: 9.5,
+        labelPos: { x: 446, y: 132 },
+        path: 'M 392 106 Q 450 106, 506 102 L 498 158 Q 442 162, 386 158 Z',
+        ruas: [
+          { logradouro: 'Avenida Beira-Mar (Sta. Terezinha Norte)', cep: '94655-240' },
+          { logradouro: 'Avenida Imara (Sta. Terezinha Norte)', cep: '94655-230' },
+          { logradouro: 'Rua Encantado', cep: '94655-210' },
+          { logradouro: 'Rua Norma Habigzang Silveira', cep: '94655-214' }
+        ]
+      },
+      {
+        id: 'santa-terezinha',
+        nome: 'Santa Terezinha',
+        faixaCep: '94654-300',
+        corTopo: '#F59E0B',
+        corBorda3D: '#B45309',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#78350F',
+        fontSize: 13.5,
+        labelPos: { x: 382, y: 184 },
+        path: 'M 266 158 Q 382 166, 498 158 L 490 208 Q 376 216, 258 208 Z',
+        ruas: [
+          { logradouro: 'Avenida Beira-Mar (Santa Terezinha)', cep: '94654-300' },
+          { logradouro: 'Avenida Paraguassu (Santa Terezinha)', cep: '94654-400' },
+          { logradouro: 'Avenida Alberto Canabarro Silva', cep: '94654-450' },
+          { logradouro: 'Rua Bento Gonçalves (Santa Terezinha)', cep: '94654-320' },
+          { logradouro: 'Rua Getúlio Vargas (Santa Terezinha)', cep: '94654-364' },
+          { logradouro: 'Rua Santos Dumont', cep: '94654-358' }
+        ]
+      },
+      {
+        id: 'marisul',
+        nome: 'Marisul',
+        faixaCep: '94654-230',
+        corTopo: '#2DD4BF',
+        corBorda3D: '#0F766E',
+        corTexto: '#042F2E',
+        strokeTexto: '#CCFBF1',
+        fontSize: 11,
+        labelPos: { x: 316, y: 236 },
+        path: 'M 258 208 Q 316 212, 374 212 L 368 262 Q 310 266, 250 262 Z',
+        ruas: [
+          { logradouro: 'Avenida Beira-Mar (Marisul)', cep: '94654-288' },
+          { logradouro: 'Avenida Paraguassu (Marisul)', cep: '94654-270' },
+          { logradouro: 'Avenida Bento Gonçalves (Marisul)', cep: '94654-240' },
+          { logradouro: 'Avenida General Osório', cep: '94654-260' },
+          { logradouro: 'Rua Oswaldo Aranha', cep: '94654-276' },
+          { logradouro: 'Rua Ramiro Barcelos', cep: '94654-272' }
+        ]
+      },
+      {
+        id: 'albatroz',
+        nome: 'Albatroz',
+        faixaCep: '94654-000',
+        corTopo: '#14B8A6',
+        corBorda3D: '#115E59',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#134E4A',
+        fontSize: 12.5,
+        labelPos: { x: 430, y: 236 },
+        path: 'M 374 212 Q 432 212, 490 208 L 482 262 Q 425 266, 368 262 Z',
+        ruas: [
+          { logradouro: 'Avenida Beira-Mar (Albatroz)', cep: '94654-000' },
+          { logradouro: 'Avenida Albatroz', cep: '94654-030' },
+          { logradouro: 'Avenida Paraguassu (Albatroz)', cep: '94654-040' },
+          { logradouro: 'Rua Disney', cep: '94654-012' },
+          { logradouro: 'Rua Tio Patinhas', cep: '94654-010' },
+          { logradouro: 'Rua Mônica', cep: '94654-028' }
+        ]
+      },
+      {
+        id: 'mariluz-norte',
+        nome: 'Mariluz Norte',
+        faixaCep: '94653-350',
+        corTopo: '#34D399',
+        corBorda3D: '#047857',
+        corTexto: '#064E3B',
+        strokeTexto: '#D1FAE5',
+        fontSize: 12.5,
+        labelPos: { x: 365, y: 286 },
+        path: 'M 250 262 Q 366 270, 482 262 L 474 308 Q 358 316, 242 308 Z',
+        ruas: [
+          { logradouro: 'Avenida Beira-Mar (Mariluz Norte)', cep: '94653-360' },
+          { logradouro: 'Avenida Paraguassu (Mariluz Norte)', cep: '94653-380' },
+          { logradouro: 'Avenida Mariluz Norte', cep: '94653-410' },
+          { logradouro: 'Rua Lomba Grande (Mariluz Norte)', cep: '94653-388' }
+        ]
+      },
+      {
+        id: 'harmonia-extensao-b',
+        nome: 'Harmonia Ext. B',
+        faixaCep: '94653-020',
+        corTopo: '#D8B4FE',
+        corBorda3D: '#7E22CE',
+        corTexto: '#3B0764',
+        strokeTexto: '#F3E8FF',
+        fontSize: 9.5,
+        labelPos: { x: 298, y: 334 },
+        path: 'M 242 308 Q 300 312, 358 312 L 352 358 Q 294 362, 234 358 Z',
+        ruas: [
+          { logradouro: 'Rodovia ERS-786 (Harmonia Extensão B)', cep: '94653-050' },
+          { logradouro: 'Avenida Harmonia (Extensão B)', cep: '94653-060' },
+          { logradouro: 'Avenida José Elizeu Feliciano', cep: '94653-072' },
+          { logradouro: 'Rua Romeu Braun', cep: '94653-074' }
+        ]
+      },
+      {
+        id: 'harmonia',
+        nome: 'Harmonia',
+        faixaCep: '94653-250',
+        corTopo: '#C084FC',
+        corBorda3D: '#6B21A8',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#581C87',
+        fontSize: 12,
+        labelPos: { x: 414, y: 334 },
+        path: 'M 358 312 Q 416 312, 474 308 L 466 358 Q 409 362, 352 358 Z',
+        ruas: [
+          { logradouro: 'Avenida Beira-Mar (Harmonia)', cep: '94653-250' },
+          { logradouro: 'Avenida Harmonia', cep: '94653-270' },
+          { logradouro: 'Avenida Paraguassu (Harmonia)', cep: '94653-280' },
+          { logradouro: 'Rua Cachoeirinha', cep: '94653-252' }
+        ]
+      },
+      {
+        id: 'mariluz-plano-d',
+        nome: 'Mariluz Plano D',
+        faixaCep: '94653-100',
+        corTopo: '#FDBA74',
+        corBorda3D: '#C2410C',
+        corTexto: '#431407',
+        strokeTexto: '#FFEDD5',
+        fontSize: 9.2,
+        labelPos: { x: 288, y: 404 },
+        path: 'M 234 358 Q 290 362, 344 362 L 334 446 Q 278 450, 222 446 Z',
+        ruas: [
+          { logradouro: 'Avenida José Elizeu Feliciano (Plano D)', cep: '94653-110' },
+          { logradouro: 'Rua Aldo Roth (Plano D)', cep: '94653-130' },
+          { logradouro: 'Rua Anchova (Plano D)', cep: '94653-140' },
+          { logradouro: 'Rua do Pescador', cep: '94653-136' }
+        ]
+      },
+      {
+        id: 'mariluz-plano-c',
+        nome: 'Mariluz Plano C',
+        faixaCep: '94653-150',
+        corTopo: '#FB923C',
+        corBorda3D: '#9A3412',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#7C2D12',
+        fontSize: 9.8,
+        labelPos: { x: 404, y: 382 },
+        path: 'M 344 362 Q 405 362, 466 358 L 460 402 Q 399 406, 339 402 Z',
+        ruas: [
+          { logradouro: 'Avenida Beira-Mar (Mariluz Plano C)', cep: '94653-210' },
+          { logradouro: 'Avenida Paraguassu (Mariluz Plano C)', cep: '94653-170' },
+          { logradouro: 'Rua Corvina', cep: '94653-166' },
+          { logradouro: 'Rua Lambari', cep: '94653-150' }
+        ]
+      },
+      {
+        id: 'mariluz-plano-b',
+        nome: 'Mariluz Plano B',
+        faixaCep: '94652-600',
+        corTopo: '#F97316',
+        corBorda3D: '#9A3412',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#7C2D12',
+        fontSize: 9.8,
+        labelPos: { x: 396, y: 425 },
+        path: 'M 339 402 Q 399 406, 460 402 L 453 446 Q 393 450, 334 446 Z',
+        ruas: [
+          { logradouro: 'Avenida Beira-Mar (Mariluz Plano B)', cep: '94652-600' },
+          { logradouro: 'Avenida Paraguassu (Mariluz Plano B)', cep: '94652-650' },
+          { logradouro: 'Avenida Academia Riograndense de Letras', cep: '94652-670' },
+          { logradouro: 'Rua Érico Veríssimo', cep: '94652-634' }
+        ]
+      },
+      {
+        id: 'mariluz',
+        nome: 'Mariluz',
+        faixaCep: '94652-400',
+        corTopo: '#EAB308',
+        corBorda3D: '#A16207',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#713F12',
+        fontSize: 14,
+        labelPos: { x: 336, y: 472 },
+        path: 'M 222 446 Q 336 454, 453 446 L 446 494 Q 330 502, 214 494 Z',
+        ruas: [
+          { logradouro: 'Avenida Mariluz', cep: '94652-460' },
+          { logradouro: 'Avenida Beira-Mar (Mariluz)', cep: '94652-530' },
+          { logradouro: 'Avenida Paraguassu (Mariluz)', cep: '94652-440' },
+          { logradouro: 'Avenida Alaska', cep: '94652-418' },
+          { logradouro: 'Rua Gramado', cep: '94652-480' }
+        ]
+      },
+      {
+        id: 'nova-nordeste',
+        nome: 'Nova Nordeste',
+        faixaCep: '94651-350',
+        corTopo: '#F9A8D4',
+        corBorda3D: '#BE185D',
+        corTexto: '#500724',
+        strokeTexto: '#FCE7F3',
+        fontSize: 9.5,
+        labelPos: { x: 272, y: 516 },
+        path: 'M 214 494 Q 272 498, 330 498 L 326 534 Q 268 538, 208 534 Z',
+        ruas: [
+          { logradouro: 'Avenida Nordeste (Nova Nordeste)', cep: '94651-360' },
+          { logradouro: 'Rua Machado de Assis', cep: '94651-400' },
+          { logradouro: 'Rua Mário Quintana', cep: '94651-398' },
+          { logradouro: 'Rua Cecília Meirelles', cep: '94651-410' },
+          { logradouro: 'Rua Vinicius de Moraes', cep: '94651-376' }
+        ]
+      },
+      {
+        id: 'nordeste',
+        nome: 'Nordeste',
+        faixaCep: '94651-250',
+        corTopo: '#EC4899',
+        corBorda3D: '#9D174D',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#831843',
+        fontSize: 12,
+        labelPos: { x: 388, y: 522 },
+        path: 'M 330 498 Q 388 498, 446 494 L 440 546 Q 382 550, 324 546 Z',
+        ruas: [
+          { logradouro: 'Avenida Beira-Mar (Nordeste)', cep: '94651-250' },
+          { logradouro: 'Avenida Nordeste', cep: '94651-270' },
+          { logradouro: 'Avenida Paraguassu (Nordeste)', cep: '94651-300' },
+          { logradouro: 'Rua Alemanha', cep: '94651-256' },
+          { logradouro: 'Rua Itália', cep: '94651-282' }
+        ]
+      },
+      {
+        id: 'asa-branca',
+        nome: 'Asa Branca',
+        faixaCep: '94651-100',
+        corTopo: '#C4B5FD',
+        corBorda3D: '#5B21B6',
+        corTexto: '#2E1065',
+        strokeTexto: '#EDE9FE',
+        fontSize: 9.5,
+        labelPos: { x: 266, y: 552 },
+        path: 'M 208 534 Q 268 538, 326 534 L 322 568 Q 262 572, 202 568 Z',
+        ruas: [
+          { logradouro: 'Rodovia ERS-786 (Asa Branca)', cep: '94651-100' },
+          { logradouro: 'Avenida Paraguassu (Asa Branca)', cep: '94651-140' },
+          { logradouro: 'Rua Passarela', cep: '94651-130' }
+        ]
+      },
+      {
+        id: 'ipiranga',
+        nome: 'Ipiranga',
+        faixaCep: '94651-150',
+        corTopo: '#8B5CF6',
+        corBorda3D: '#5B21B6',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#4C1D95',
+        fontSize: 10.5,
+        labelPos: { x: 260, y: 588 },
+        path: 'M 202 568 Q 262 572, 322 568 L 318 606 Q 258 610, 196 606 Z',
+        ruas: [
+          { logradouro: 'Avenida Paraguassu (Ipiranga)', cep: '94651-150' },
+          { logradouro: 'Avenida Ovídio Barbieri', cep: '94651-160' },
+          { logradouro: 'Rua Princesa Isabel (Ipiranga)', cep: '94651-180' },
+          { logradouro: 'Rua Sete de Setembro (Ipiranga)', cep: '94651-156' },
+          { logradouro: 'Rua Independência (Ipiranga)', cep: '94651-154' }
+        ]
+      },
+      {
+        id: 'riviera',
+        nome: 'Riviera',
+        faixaCep: '94651-000',
+        corTopo: '#3B82F6',
+        corBorda3D: '#1D4ED8',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#1E3A8A',
+        fontSize: 12,
+        labelPos: { x: 380, y: 594 },
+        path: 'M 324 546 Q 382 550, 440 546 L 430 638 Q 372 642, 314 638 Z',
+        ruas: [
+          { logradouro: 'Avenida Atlântica (Riviera)', cep: '94651-000' },
+          { logradouro: 'Avenida Paraguassu (Riviera)', cep: '94651-096' },
+          { logradouro: 'Rua Riviera', cep: '94651-070' },
+          { logradouro: 'Rua do Mar', cep: '94651-010' },
+          { logradouro: 'Rua Washington Luiz (Riviera)', cep: '94651-094' }
+        ]
+      },
+      {
+        id: 'presidente',
+        nome: 'Presidente',
+        faixaCep: '94650-700',
+        corTopo: '#22C55E',
+        corBorda3D: '#15803D',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#14532D',
+        fontSize: 10.5,
+        labelPos: { x: 256, y: 626 },
+        path: 'M 196 606 Q 258 610, 318 606 L 314 644 Q 254 648, 192 644 Z',
+        ruas: [
+          { logradouro: 'Avenida Brasil (Presidente)', cep: '94650-800' },
+          { logradouro: 'Avenida Paraguassu (Presidente)', cep: '94650-780' },
+          { logradouro: 'Rua Getúlio Vargas (Presidente)', cep: '94650-802' },
+          { logradouro: 'Rua Washington Luiz (Presidente)', cep: '94650-798' },
+          { logradouro: 'Rua Presidente Kennedy (Presidente)', cep: '94650-840' }
+        ]
+      },
+      {
+        id: 'morada-do-sol',
+        nome: 'Morada do Sol',
+        faixaCep: '94650-600',
+        corTopo: '#10B981',
+        corBorda3D: '#047857',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#064E3B',
+        fontSize: 11,
+        labelPos: { x: 310, y: 664 },
+        path: 'M 192 644 Q 312 652, 430 638 L 424 680 Q 306 690, 188 680 Z',
+        ruas: [
+          { logradouro: 'Avenida Atlântica (Morada do Sol)', cep: '94650-602' },
+          { logradouro: 'Avenida Paraguassu (Morada do Sol)', cep: '94650-660' },
+          { logradouro: 'Avenida Tancredo Neves (Morada do Sol)', cep: '94650-600' },
+          { logradouro: 'Rua Washington Luiz (Morada do Sol)', cep: '94650-646' }
+        ]
+      },
+      {
+        id: 'courhasa',
+        nome: 'Courhasa',
+        faixaCep: '94650-400',
+        corTopo: '#D97706',
+        corBorda3D: '#92400E',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#451A03',
+        fontSize: 10.5,
+        labelPos: { x: 168, y: 606 },
+        path: 'M 142 568 L 200 568 L 194 644 L 140 644 Q 130 606, 142 568 Z',
+        ruas: [
+          { logradouro: 'Avenida Paraguassu (Courhasa)', cep: '94650-400' },
+          { logradouro: 'Rua Capão da Canoa', cep: '94650-408' },
+          { logradouro: 'Rua Cidreira', cep: '94650-410' },
+          { logradouro: 'Rua Torres', cep: '94650-412' },
+          { logradouro: 'Rua Ivoti', cep: '94650-404' }
+        ]
+      },
+      {
+        id: 'ecadenar',
+        nome: 'Ecadenar',
+        faixaCep: '94650-500',
+        corTopo: '#38BDF8',
+        corBorda3D: '#0369A1',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#0C4A6E',
+        fontSize: 12,
+        labelPos: { x: 306, y: 702 },
+        path: 'M 188 680 Q 306 690, 424 680 L 418 720 Q 302 730, 192 720 Z',
+        ruas: [
+          { logradouro: 'Avenida Beira-Mar (Ecadenar)', cep: '94650-588' },
+          { logradouro: 'Avenida Paraguassu (Ecadenar)', cep: '94650-540' },
+          { logradouro: 'Avenida Viamão (Ecadenar)', cep: '94650-500' },
+          { logradouro: 'Avenida Tancredo Neves (Ecadenar)', cep: '94650-590' },
+          { logradouro: 'Rua Alegrete (de 4101 ao fim)', cep: '94650-550' }
+        ]
+      },
+      {
+        id: 'centro',
+        nome: 'Centro',
+        faixaCep: '94650-050',
+        corTopo: '#FB7185',
+        corBorda3D: '#BE123C',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#881337',
+        fontSize: 19,
+        labelPos: { x: 294, y: 775 },
+        path: 'M 192 720 Q 302 730, 418 720 L 408 786 L 336 786 L 336 832 Q 290 842, 248 832 L 204 758 Z',
+        ruas: [
+          { logradouro: 'Avenida Paraguassu (Centro)', cep: '94650-200' },
+          { logradouro: 'Avenida Paraguassu, 1144 (Prefeitura)', cep: '94650-900' },
+          { logradouro: 'Avenida Beira-Mar (Centro)', cep: '94650-290' },
+          { logradouro: 'Avenida Tramandaí', cep: '94650-140' },
+          { logradouro: 'Avenida Garibaldi (até 869/870)', cep: '94650-230' },
+          { logradouro: 'Rua Sapiranga, 411 (Câmara Municipal)', cep: '94650-910' },
+          { logradouro: 'Avenida Osório', cep: '94650-120' }
+        ]
+      },
+      {
+        id: 'imbe-barra-norte',
+        nome: 'Barra Norte',
+        faixaCep: '94650-010',
+        corTopo: '#F43F5E',
+        corBorda3D: '#9F1239',
+        corTexto: '#FFFFFF',
+        strokeTexto: '#4C0519',
+        fontSize: 9.2,
+        labelPos: { x: 371, y: 808 },
+        path: 'M 336 786 L 408 786 L 401 832 Q 368 838, 336 832 Z',
+        ruas: [
+          { logradouro: 'Avenida Beira-Mar (Imbé Barra Norte)', cep: '94650-010' },
+          { logradouro: 'Avenida Garibaldi (de 1832 ao fim - par)', cep: '94650-012' },
+          { logradouro: 'Avenida Santa Rosa (de 1942/2001 ao fim)', cep: '94650-018' },
+          { logradouro: 'Rua Taquara (até 1099/1100)', cep: '94650-014' },
+          { logradouro: 'Rua Bento Gonçalves (de 1892/2051 ao fim)', cep: '94650-030' }
+        ]
+      }
+    ];
+
+    const mapViewport = document.getElementById('mapViewport');
+    const bairrosLayer = document.getElementById('bairros-layer');
+    const searchOverlay = document.getElementById('searchOverlay');
+    const selectedBairroBadge = document.getElementById('selectedBairroBadge');
+    const selectedBairroDot = document.getElementById('selectedBairroDot');
+    const selectedBairroTitle = document.getElementById('selectedBairroTitle');
+    const selectedBairroFaixa = document.getElementById('selectedBairroFaixa');
+    const streetInput = document.getElementById('streetInput');
+    const cepSearchForm = document.getElementById('cepSearchForm');
+    const suggestionsBox = document.getElementById('suggestionsBox');
+    const suggestionsList = document.getElementById('suggestionsList');
+    const sugBairroName = document.getElementById('sugBairroName');
+    const resultCard = document.getElementById('resultCard');
+    const resultCepValue = document.getElementById('resultCepValue');
+    const resultStreetName = document.getElementById('resultStreetName');
+    const resultBairroInfo = document.getElementById('resultBairroInfo');
+    const copyCepBtn = document.getElementById('copyCepBtn');
+    const copyBtnText = document.getElementById('copyBtnText');
+    const resetMapBtn = document.getElementById('resetMapBtn');
+    const helperHint = document.getElementById('helperHint');
+    const toggleDrawerBtn = document.getElementById('toggleDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const bairrosDrawer = document.getElementById('bairrosDrawer');
+    const drawerList = document.getElementById('drawerList');
+
+    let selectedBairro = null;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const groupElementsById = {};
+
+    function initMap() {
+      bairrosLayer.innerHTML = '';
+      drawerList.innerHTML = '';
+
+      BAIRROS_DATA.forEach((bairro) => {
+        // 1. Cria grupo SVG 3D para cada bairro
+        const group = document.createElementNS(SVG_NS, 'g');
+        group.setAttribute('class', 'bairro-group');
+        group.setAttribute('data-id', bairro.id);
+
+        const shadowPath = document.createElementNS(SVG_NS, 'path');
+        shadowPath.setAttribute('d', bairro.path);
+        shadowPath.setAttribute('fill', 'rgba(15, 23, 42, 0.25)');
+        shadowPath.setAttribute('transform', 'translate(0, 8)');
+
+        const depthPath = document.createElementNS(SVG_NS, 'path');
+        depthPath.setAttribute('d', bairro.path);
+        depthPath.setAttribute('fill', bairro.corBorda3D);
+        depthPath.setAttribute('stroke', bairro.corBorda3D);
+        depthPath.setAttribute('stroke-width', '2.5');
+        depthPath.setAttribute('stroke-linejoin', 'round');
+        depthPath.setAttribute('transform', 'translate(0, 5)');
+
+        const topPath = document.createElementNS(SVG_NS, 'path');
+        topPath.setAttribute('d', bairro.path);
+        topPath.setAttribute('fill', bairro.corTopo);
+        topPath.setAttribute('stroke', '#FFFFFF');
+        topPath.setAttribute('stroke-width', '2');
+        topPath.setAttribute('stroke-linejoin', 'round');
+
+        const label = document.createElementNS(SVG_NS, 'text');
+        label.setAttribute('x', bairro.labelPos.x);
+        label.setAttribute('y', bairro.labelPos.y);
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('dominant-baseline', 'middle');
+        label.setAttribute('font-size', bairro.fontSize);
+        label.setAttribute('fill', bairro.corTexto);
+        label.setAttribute('stroke', bairro.strokeTexto);
+        label.setAttribute('stroke-width', '3');
+        label.setAttribute('class', 'bairro-label');
+        label.textContent = bairro.nome;
+
+        group.appendChild(shadowPath);
+        group.appendChild(depthPath);
+        group.appendChild(topPath);
+        group.appendChild(label);
+
+        group.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectBairro(bairro);
+        });
+
+        bairrosLayer.appendChild(group);
+        groupElementsById[bairro.id] = group;
+
+        // 2. Popula item no menu rápido de 25 bairros
+        const itemBtn = document.createElement('button');
+        itemBtn.type = 'button';
+        itemBtn.className = 'drawer-item';
+        itemBtn.innerHTML = `
+          <span class="drawer-item-left">
+            <span class="drawer-dot" style="background:${bairro.corTopo};"></span>
+            <span>${bairro.nome === 'Barra Norte' ? 'Imbé Barra Norte' : bairro.nome}</span>
+          </span>
+          <span class="drawer-cep">${bairro.faixaCep}</span>
+        `;
+        itemBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          bairrosDrawer.classList.remove('open');
+          selectBairro(bairro);
+        });
+        drawerList.appendChild(itemBtn);
+      });
+    }
+
+    function selectBairro(bairro) {
+      selectedBairro = bairro;
+      bairrosDrawer.classList.remove('open');
+
+      Object.values(groupElementsById).forEach((el) => el.classList.remove('is-selected'));
+      const activeGroup = groupElementsById[bairro.id];
+      if (activeGroup) {
+        activeGroup.classList.add('is-selected');
+        bairrosLayer.appendChild(activeGroup);
+      }
+
+      mapViewport.classList.add('has-selection');
+      helperHint.classList.add('hidden');
+      resetMapBtn.classList.remove('hidden');
+
+      const displayName = bairro.nome === 'Barra Norte' ? 'Imbé Barra Norte' : bairro.nome;
+      selectedBairroTitle.textContent = displayName;
+      selectedBairroFaixa.textContent = bairro.faixaCep;
+      selectedBairroDot.style.backgroundColor = bairro.corTopo;
+      selectedBairroBadge.style.borderColor = bairro.corTopo;
+
+      searchOverlay.classList.add('active');
+      streetInput.value = '';
+      resultCard.classList.remove('visible');
+      renderSuggestions('');
+
+      setTimeout(() => streetInput.focus(), 140);
+    }
+
+    function resetToInitialState() {
+      bairrosDrawer.classList.remove('open');
+      if (!selectedBairro) return;
+
+      selectedBairro = null;
+      mapViewport.classList.remove('has-selection');
+      Object.values(groupElementsById).forEach((el) => el.classList.remove('is-selected'));
+
+      searchOverlay.classList.remove('active');
+      suggestionsBox.classList.remove('visible');
+      resultCard.classList.remove('visible');
+      streetInput.blur();
+
+      resetMapBtn.classList.add('hidden');
+      helperHint.classList.remove('hidden');
+    }
+
+    function renderSuggestions(query) {
+      if (!selectedBairro) return;
+      const q = query.trim().toLowerCase();
+      const filtered = selectedBairro.ruas.filter((r) =>
+        r.logradouro.toLowerCase().includes(q)
+      );
+
+      const displayName = selectedBairro.nome === 'Barra Norte' ? 'Imbé Barra Norte' : selectedBairro.nome;
+      sugBairroName.textContent = displayName;
+      suggestionsList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        suggestionsBox.classList.remove('visible');
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const li = document.createElement('li');
+        li.className = 'suggestion-item';
+        li.innerHTML = `
+          <span>📍 ${item.logradouro}</span>
+          <span class="suggestion-cep">${item.cep}</span>
+        `;
+        li.addEventListener('click', (e) => {
+          e.stopPropagation();
+          streetInput.value = item.logradouro;
+          showCepResult(item.logradouro, item.cep);
+        });
+        suggestionsList.appendChild(li);
+      });
+
+      suggestionsBox.classList.add('visible');
+    }
+
+    function showCepResult(streetText, explicitCep = null) {
+      if (!selectedBairro) return;
+      const clean = streetText.trim();
+      if (!clean) {
+        streetInput.focus();
+        return;
+      }
+
+      const match = selectedBairro.ruas.find((r) =>
+        r.logradouro.toLowerCase().includes(clean.toLowerCase())
+      );
+
+      const finalCep = explicitCep || (match ? match.cep : selectedBairro.faixaCep);
+      const finalStreet = match ? match.logradouro : clean;
+      const displayName = selectedBairro.nome === 'Barra Norte' ? 'Imbé Barra Norte' : selectedBairro.nome;
+
+      resultCepValue.textContent = finalCep;
+      resultStreetName.textContent = finalStreet;
+      resultBairroInfo.textContent = `Bairro ${displayName} • Imbé - RS`;
+
+      suggestionsBox.classList.remove('visible');
+      resultCard.classList.add('visible');
+      copyBtnText.textContent = 'Copiar';
+    }
+
+    // Event Listeners
+    streetInput.addEventListener('input', (e) => {
+      resultCard.classList.remove('visible');
+      renderSuggestions(e.target.value);
+    });
+
+    cepSearchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showCepResult(streetInput.value);
+    });
+
+    searchOverlay.addEventListener('click', (e) => e.stopPropagation());
+    bairrosDrawer.addEventListener('click', (e) => e.stopPropagation());
+
+    toggleDrawerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      bairrosDrawer.classList.toggle('open');
+    });
+
+    closeDrawerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      bairrosDrawer.classList.remove('open');
+    });
+
+    resetMapBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetToInitialState();
+    });
+
+    copyCepBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const temp = document.createElement('input');
+      temp.value = resultCepValue.textContent;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      copyBtnText.textContent = 'Copiado!';
+      setTimeout(() => { copyBtnText.textContent = 'Copiar'; }, 1800);
+    });
+
+    document.addEventListener('click', () => resetToInitialState());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') resetToInitialState();
+    });
+
+    initMap();
+  </script>
+</body>
+</html>
