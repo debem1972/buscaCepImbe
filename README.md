@@ -1,39 +1,72 @@
-# Imbé - RS | Guia Interativo de CEP por Bairro
+# Imbé - RS | Guia Interativo de Novos CEPs por Bairro
 
-Mapa interativo ilustrado do município de **Imbé - RS** com busca de CEP por bairro e logradouro.
-
-## ✨ Funcionalidades
-
-- Mapa SVG ilustrado com os **25 bairros e localidades** de Imbé
-- Visual estilo "Duolingo" com extrusão 3D e cores vibrantes
-- Clique direto no bairro ou use o menu lateral para navegar
-- Busca por nome de logradouro com sugestões em tempo real
-- Exibição do CEP oficial com botão de cópia
-- Totalmente offline — sem dependências externas
-
-## 🗂️ Estrutura
-
-```
-projetoNovoCEP/
-├── mapa_interativo_de_cep_imb_rs.html   # App principal (single-file)
-├── README.md
-└── projetoNovoCep/                      # Referências e materiais de apoio
-    ├── Novos_CEPs_Imbe_Contaltec.pdf    # Fonte oficial dos CEPs
-    ├── mapa-imbe.svg                    # Referência geográfica
-    ├── mapaBairrosOficial.jpeg
-    ├── mapaImbe.jpeg
-    ├── Mapa Ilustrado de Imbé, RS.png
-    └── duolingoInterfaceEstiloBotoes.png
-```
-
-## 🚀 Como usar
-
-Basta abrir o arquivo `mapa_interativo_de_cep_imb_rs.html` diretamente no navegador — sem servidor, sem instalação.
-
-## 📍 Dados
-
-Dados de CEP baseados no documento **Novos CEPs Imbé - Contaltec**, cobrindo os 25 bairros oficiais do município.
+Aplicação web leve, interativa e offline para localização rápida dos **novos CEPs de Imbé - RS**, com mapa ilustrado em SVG 3D e motor de busca por endereço com suporte a faixas numéricas e paridade.
 
 ---
 
-> Projeto desenvolvido com HTML5, CSS3 e JavaScript puro.
+## ✨ Funcionalidades
+
+### 🗺️ Mapa Ilustrado Interativo (Estilo Duolingo)
+- Renderização visual em **SVG nativo** dos **25 bairros e localidades** de Imbé.
+- Extrusão 3D e elevação dos bairros ao passar o mouse ou selecionar.
+- Microanimações de ondas marítimas e elementos turísticos locais (Canal da Barra, Ponte Giuseppe Garibaldi, Lagoa Tramandaí).
+- Drawer lateral rápido como alternativa de seleção acessível para todos os 25 bairros.
+
+### 🔍 Motor de Busca Inteligente por Endereço
+- **Tolerância a formatos reais de digitação:**
+  - Extração inteligente de número residencial (`nº1051`, `n° 1051`, `n1051`, `1051`).
+  - Reconhecimento e descarte automático de complementos (`bloco C`, `apto 102`, `casa 2`, `fundos`).
+  - Expansão automática de abreviações comuns (`R.` → `Rua`, `Av.` → `Avenida`, `Trav.` → `Travessa`, `Rod.` → `Rodovia`).
+  - Normalização fonética (ignora acentos, pontuações e diferenças entre maiúsculas e minúsculas).
+- **Desambiguação por faixas numéricas e paridade:**
+  - Ruas extensas divididas por trechos numéricos e lados (par/ímpar) entregam o CEP exato conforme o número digitado.
+  - Caso o número não seja informado para uma rua com múltiplos trechos, o app apresenta as faixas em cartões interativos para seleção com um clique.
+- **Sugestões em tempo real:** Lista dinâmica de logradouros filtrados conforme a digitação.
+- **Cópia com um clique:** Botão dedicado para copiar o código postal formatado diretamente para a área de transferência com feedback visual.
+
+### ⚡ Arquitetura Leve e 100% Offline
+- Implementado como **Single-File Application** (HTML5 + CSS3 + JavaScript puro).
+- Zero dependências externas, bundlers ou requisições de rede.
+- Funciona instantaneamente direto do arquivo local em qualquer navegador moderno (desktop e mobile).
+
+---
+
+## 📍 Base de Dados Oficial
+
+- **733 logradouros mapeados** a partir do documento oficial *Novos CEPs de Imbé (Contaltec Contabilidade / Correios)*.
+- Cobertura completa de todas as 25 divisões territoriais do município:
+  - *Área Rural de Imbé, Albatroz, Asa Branca, Centro, Courhasa, Ecadenar, Harmonia, Harmonia Extensão B, Imara, Imbé Barra Norte, Ipiranga, Mariluz, Mariluz Norte, Mariluz Plano B, Mariluz Plano C, Mariluz Plano D, Marisul, Morada do Sol, Nordeste, Nova Nordeste, Nova Santa Terezinha Norte, Presidente, Riviera, Santa Terezinha e Santa Terezinha Norte.*
+
+---
+
+## 🗂️ Estrutura do Repositório
+
+```
+projetoNovoCEP/
+├── mapa_interativo_de_cep_imb_rs.html   # Aplicação completa (Single-File)
+├── README.md                            # Documentação do projeto
+├── roadmapAppNovoCEPmapaInterativo.md   # Roadmap e status das fases do projeto
+└── projetoNovoCep/                      # Materiais de apoio e referências visuais
+    ├── Novos_CEPs_Imbe_Contaltec.pdf    # Tabela oficial de novos CEPs
+    ├── mapa-imbe.svg                    # SVG de referência cartográfica
+    ├── mapaBairrosOficial.jpeg          # Delimitação oficial dos bairros
+    ├── mapaImbe.jpeg                    # Mapa de referência
+    ├── Mapa Ilustrado de Imbé, RS.png   # Concepção artística do mapa
+    └── duolingoInterfaceEstiloBotoes.png# Guia de estilo de botões e UI
+```
+
+---
+
+## 🚀 Como Executar
+
+1. Clone ou baixe este repositório.
+2. Dê um duplo clique no arquivo [`mapa_interativo_de_cep_imb_rs.html`](mapa_interativo_de_cep_imb_rs.html) para abri-lo diretamente em seu navegador (Google Chrome, Firefox, Safari, Edge ou navegador mobile).
+3. Não requer instalação, Node.js ou servidor web ativo.
+
+---
+
+## 🌿 Fluxo de Branching (Git Flow Simplificado)
+
+- **`main`**: Código de produção / estável.
+- **`develop`**: Linha de integração ativa.
+- **`feature/*`**, **`fix/*`**, **`docs/*`**: Branches de trabalho de curta duração, integradas no `develop` via merge com `--no-ff`.
