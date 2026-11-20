@@ -960,7 +960,7 @@
 
       <!-- 5. BASE EM RELEVO CREME DA PENÍNSULA DE IMBÉ -->
       <path
-        d="M 278 38 L 520 38 L 404 836 Q 332 856, 250 836 L 204 758 L 194 648 L 136 648 Q 128 605, 140 564 L 204 564 L 246 310 L 278 38 Z"
+        d="M 278 38 L 520 38 L 404 836 Q 332 856, 250 836 L 204 758 L 138 758 Q 126 719, 136 680 L 188 680 L 192 644 L 202 568 L 136 568 Q 126 531, 138 494 L 214 494 L 222 446 L 246 310 L 278 38 Z"
         fill="#fef9c3" stroke="#eab308" stroke-width="2.5" filter="url(#cardShadow)" />
 
       <!-- 6. ELEMENTOS DECORATIVOS TURÍSTICOS (Árvores e Placa Imbé/RS) -->
@@ -1711,8 +1711,8 @@
         corTexto: '#500724',
         strokeTexto: '#FCE7F3',
         fontSize: 9.5,
-        labelPos: { x: 272, y: 516 },
-        path: 'M 214 494 Q 272 498, 330 498 L 326 534 Q 268 538, 208 534 Z',
+        labelPos: { x: 172, y: 531 },
+        path: 'M 142 494 L 214 494 L 202 568 L 140 568 Q 128 531, 142 494 Z',
         ruas: [
           { logradouro: 'Avenida D', cep: '94651-364' },
           { logradouro: 'Avenida Nordeste', cep: '94651-360' },
@@ -1747,9 +1747,9 @@
         corBorda3D: '#9D174D',
         corTexto: '#FFFFFF',
         strokeTexto: '#831843',
-        fontSize: 12,
-        labelPos: { x: 388, y: 522 },
-        path: 'M 330 498 Q 388 498, 446 494 L 440 546 Q 382 550, 324 546 Z',
+        fontSize: 13.5,
+        labelPos: { x: 338, y: 532 },
+        path: 'M 237 495 Q 340 502, 446 494 L 442 560 Q 334 568, 226 568 Z',
         ruas: [
           { logradouro: 'Avenida Beira-Mar', cep: '94651-250' },
           { logradouro: 'Avenida Haiti', cep: '94651-280' },
@@ -1782,9 +1782,10 @@
         corBorda3D: '#5B21B6',
         corTexto: '#2E1065',
         strokeTexto: '#EDE9FE',
-        fontSize: 9.5,
-        labelPos: { x: 266, y: 552 },
-        path: 'M 208 534 Q 268 538, 326 534 L 322 568 Q 262 572, 202 568 Z',
+        fontSize: 7.2,
+        labelLines: ['Asa', 'Branca'],
+        labelPos: { x: 220, y: 531 },
+        path: 'M 214 494 Q 225 495, 237 495 L 226 568 Q 214 568, 202 568 Z',
         ruas: [
           { logradouro: 'Avenida D', cep: '94651-136' },
           { logradouro: 'Avenida Paraguassu', cep: '94651-140' },
@@ -2017,8 +2018,8 @@
         corTexto: '#FFFFFF',
         strokeTexto: '#451A03',
         fontSize: 10.5,
-        labelPos: { x: 168, y: 606 },
-        path: 'M 142 568 L 200 568 L 194 644 L 140 644 Q 130 606, 142 568 Z',
+        labelPos: { x: 167, y: 719 },
+        path: 'M 140 680 L 188 680 L 192 720 L 204 758 L 142 758 Q 130 719, 140 680 Z',
         ruas: [
           { logradouro: 'Avenida Paraguassu', cep: '94650-400' },
           { logradouro: 'Rua Anta Gorda', cep: '94650-406' },
@@ -2371,7 +2372,17 @@
         label.setAttribute('stroke', bairro.strokeTexto);
         label.setAttribute('stroke-width', '3');
         label.setAttribute('class', 'bairro-label');
-        label.textContent = bairro.nome;
+        if (bairro.labelLines && Array.isArray(bairro.labelLines)) {
+          bairro.labelLines.forEach((line, idx) => {
+            const tspan = document.createElementNS(SVG_NS, 'tspan');
+            tspan.setAttribute('x', bairro.labelPos.x);
+            tspan.setAttribute('dy', idx === 0 ? '-0.5em' : '1.1em');
+            tspan.textContent = line;
+            label.appendChild(tspan);
+          });
+        } else {
+          label.textContent = bairro.nome;
+        }
 
         group.appendChild(shadowPath);
         group.appendChild(depthPath);
