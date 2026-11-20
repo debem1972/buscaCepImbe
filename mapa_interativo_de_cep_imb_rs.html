@@ -667,6 +667,123 @@
       margin-bottom: 4px;
     }
 
+    /* Card de Alerta Marcante: Logradouro Não Localizado no Bairro */
+    .not-found-card {
+      margin-top: 10px;
+      background: #fef2f2;
+      border: 3px solid #ef4444;
+      box-shadow: 0 6px 0 #b91c1c, 0 18px 34px rgba(15, 23, 42, 0.34);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: none;
+      animation: notFoundPopIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .not-found-card.visible {
+      display: block;
+    }
+
+    @keyframes notFoundPopIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .not-found-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 7px;
+    }
+
+    .not-found-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #991b1b;
+    }
+
+    .not-found-msg {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #7f1d1d;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .outros-bairros-header {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #991b1b;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sugestoes-outros-bairros {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .outro-bairro-item {
+      background: #ffffff;
+      border: 2px solid #fecaca;
+      border-radius: 14px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .outro-bairro-item:hover {
+      border-color: #ef4444;
+      background-color: #fff5f5;
+      transform: translateY(-2px);
+    }
+
+    .outro-bairro-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+    }
+
+    .outro-bairro-nome {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .outro-bairro-trecho {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .outro-bairro-cep-badge {
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 4px 8px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -1016,6 +1133,22 @@
             </svg>
             <span id="copyCrossBtnText">Copiar</span>
           </button>
+        </div>
+      </div>
+
+      <!-- Card de Alerta Marcante: Logradouro Não Localizado no Bairro -->
+      <div id="notFoundCard" class="not-found-card" role="alert">
+        <div class="not-found-header">
+          <span style="font-size:16px;">⚠️</span>
+          <span id="notFoundTitle" class="not-found-title">Logradouro Não Localizado</span>
+        </div>
+        <p id="notFoundMsg" class="not-found-msg"></p>
+
+        <div id="outrosBairrosSection" style="display:none;">
+          <div class="outros-bairros-header">
+            <span>📋</span> Encontrado na tabela oficial no(s) seguinte(s) bairro(s):
+          </div>
+          <div id="outrosBairrosList" class="sugestoes-outros-bairros"></div>
         </div>
       </div>
     </div>
@@ -2140,6 +2273,11 @@
     const crossBairroInfo = document.getElementById('crossBairroInfo');
     const copyCrossCepBtn = document.getElementById('copyCrossCepBtn');
     const copyCrossBtnText = document.getElementById('copyCrossBtnText');
+    const notFoundCard = document.getElementById('notFoundCard');
+    const notFoundTitle = document.getElementById('notFoundTitle');
+    const notFoundMsg = document.getElementById('notFoundMsg');
+    const outrosBairrosSection = document.getElementById('outrosBairrosSection');
+    const outrosBairrosList = document.getElementById('outrosBairrosList');
     const avisoTransicaoBtn = document.getElementById('avisoTransicaoBtn');
     const transicaoCard = document.getElementById('transicaoCard');
     const closeTransicaoBtn = document.getElementById('closeTransicaoBtn');
@@ -2292,6 +2430,8 @@
       searchOverlay.classList.add('active');
       streetInput.value = '';
       resultCard.classList.remove('visible');
+      crossBairroCard.classList.remove('visible');
+      notFoundCard.classList.remove('visible');
       renderSuggestions('');
 
       setTimeout(() => streetInput.focus(), 140);
@@ -2310,6 +2450,7 @@
       suggestionsBox.classList.remove('visible');
       resultCard.classList.remove('visible');
       crossBairroCard.classList.remove('visible');
+      notFoundCard.classList.remove('visible');
       streetInput.blur();
 
       resetMapBtn.classList.add('hidden');
@@ -2481,6 +2622,60 @@
       return comFaixa.length > 0 ? comFaixa : resultados;
     }
 
+    // ─── Busca de Ocorrências Oficiais em Todos os 25 Bairros ────────────────
+    function buscarOcorrenciasGlobais(query) {
+      const qNome = extrairNomeRua(query);
+      const qSemTipo = removerTipo(qNome);
+      const numero = extrairNumero(query);
+
+      if (!qSemTipo) return [];
+
+      const resultados = [];
+      const escaped = qSemTipo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const boundaryRegex = new RegExp('\\b' + escaped + '\\b');
+
+      for (const bairro of BAIRROS_DATA) {
+        for (const rua of bairro.ruas) {
+          const rNome = normalizar(rua.logradouro);
+          const rSemTipo = removerTipo(rNome);
+
+          let match = false;
+          if (rNome === qNome || rSemTipo === qSemTipo) {
+            match = true;
+          } else if (qSemTipo.length > 2 && (boundaryRegex.test(rSemTipo) || rSemTipo.includes(qSemTipo))) {
+            match = true;
+          }
+
+          if (!match) continue;
+
+          // Se informou número, valida se bate na faixa/lado
+          if (numero != null && !numeroBate(rua, numero)) continue;
+
+          resultados.push({
+            bairro,
+            rua,
+            displayName: bairro.nome === 'Barra Norte' ? 'Imbé Barra Norte' : bairro.nome,
+            temFaixa: rua.faixaInicio != null
+          });
+        }
+      }
+
+      // Ordenar: faixas explícitas primeiro se houver
+      resultados.sort((a, b) => {
+        if (a.temFaixa && !b.temFaixa) return -1;
+        if (!a.temFaixa && b.temFaixa) return 1;
+        return 0;
+      });
+
+      // Se informou número e há resultados com faixa explícita, priorizar os que têm faixa precisa
+      if (numero != null) {
+        const comFaixa = resultados.filter(r => r.temFaixa);
+        if (comFaixa.length > 0) return comFaixa;
+      }
+
+      return resultados;
+    }
+
     function buscarSugestoes(bairro, query) {
       const qNome = extrairNomeRua(query);
       const qSemTipo = removerTipo(qNome);
@@ -2555,8 +2750,9 @@
 
       const displayName = selectedBairro.nome === 'Barra Norte' ? 'Imbé Barra Norte' : selectedBairro.nome;
 
-      // Sempre esconder o card cross-bairro ao iniciar nova busca
+      // Sempre esconder cards auxiliares ao iniciar nova busca
       crossBairroCard.classList.remove('visible');
+      notFoundCard.classList.remove('visible');
 
       // Se veio de clique na sugestão (explicitCep definido), usar direto
       if (explicitCep) {
@@ -2574,39 +2770,65 @@
       const matches = buscarRuas(selectedBairro, clean);
 
       if (matches.length === 0) {
-        // BUSCA GLOBAL: Se informou número, verificar em todos os 25 bairros
+        suggestionsBox.classList.remove('visible');
+        resultCard.classList.remove('visible');
+
+        // BUSCA GLOBAL DE OCORRÊNCIAS EM TODOS OS 25 BAIRROS
+        const ocorrencias = buscarOcorrenciasGlobais(clean);
+
+        // Se houver número e bater em apenas 1 resultado de outro bairro (caso cross-bairro direto com nº):
         const numero = extrairNumero(clean);
-        if (numero != null) {
-          const globalResults = buscarGlobal(clean);
-          if (globalResults.length > 0) {
-            // Encontrou em outro bairro — exibir card cross-bairro com a descrição oficial
-            const best = globalResults[0];
-            crossMsg.textContent = 'O endereço "' + clean + '" pertence ao bairro ' + best.displayName + '.';
-            crossCepValue.textContent = best.rua.cep;
-            crossStreetName.textContent = formatarDescricaoTrecho(best.displayName, best.rua);
-            crossBairroInfo.textContent = '';
-            crossBairroInfo.style.display = 'none';
+        if (numero != null && ocorrencias.length === 1 && ocorrencias[0].bairro.id !== selectedBairro.id) {
+          const best = ocorrencias[0];
+          crossMsg.textContent = 'O endereço "' + clean + '" pertence ao bairro ' + best.displayName + '.';
+          crossCepValue.textContent = best.rua.cep;
+          crossStreetName.textContent = formatarDescricaoTrecho(best.displayName, best.rua);
+          crossBairroInfo.textContent = '';
+          crossBairroInfo.style.display = 'none';
 
-            suggestionsBox.classList.remove('visible');
-            resultCard.classList.remove('visible');
-            crossBairroCard.classList.add('visible');
-            copyCrossBtnText.textContent = 'Copiar';
-            return;
-          }
+          crossBairroCard.classList.add('visible');
+          copyCrossBtnText.textContent = 'Copiar';
+          return;
         }
 
-        // Nenhum resultado exato com número: mostrar sugestões filtradas
-        renderSuggestions(clean);
-        if (suggestionsList.children.length === 0) {
-          // Fallback: CEP geral do bairro
-          resultCepValue.textContent = selectedBairro.faixaCep;
-          resultStreetName.textContent = `Bairro ${displayName} · Logradouro não localizado`;
-          resultBairroInfo.textContent = '';
-          resultBairroInfo.style.display = 'none';
-          suggestionsBox.classList.remove('visible');
-          resultCard.classList.add('visible');
-          copyBtnText.textContent = 'Copiar';
+        // Se encontrou ocorrências em outro(s) bairro(s) (ex.: Rua Siri em Mariluz Plano C e D):
+        const ocorrenciasOutros = ocorrencias.filter(o => o.bairro.id !== selectedBairro.id);
+        if (ocorrenciasOutros.length > 0) {
+          notFoundTitle.textContent = 'Logradouro Não Pertence a Este Bairro';
+          notFoundMsg.innerHTML = 'O logradouro <strong>"' + clean + '"</strong> não foi localizado no <strong>Bairro ' + displayName + '</strong>.';
+          outrosBairrosList.innerHTML = '';
+
+          ocorrenciasOutros.forEach((item) => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'outro-bairro-item';
+            itemDiv.title = 'Clique para selecionar este bairro e consultar o CEP';
+            itemDiv.innerHTML = `
+              <div class="outro-bairro-info">
+                <span class="outro-bairro-nome">📍 ${item.displayName}</span>
+                <span class="outro-bairro-trecho">${formatarDescricaoTrecho(item.displayName, item.rua)}</span>
+              </div>
+              <div class="outro-bairro-cep-badge">${item.rua.cep}</div>
+            `;
+            itemDiv.addEventListener('click', (e) => {
+              e.stopPropagation();
+              selectBairro(item.bairro);
+              streetInput.value = item.rua.logradouro;
+              showCepResult(item.rua.logradouro, item.rua.cep, item.rua);
+            });
+            outrosBairrosList.appendChild(itemDiv);
+          });
+
+          outrosBairrosSection.style.display = 'block';
+          notFoundCard.classList.add('visible');
+          return;
         }
+
+        // Se NÃO encontrou em nenhum bairro de Imbé:
+        notFoundTitle.textContent = 'Logradouro Não Localizado';
+        notFoundMsg.innerHTML = 'O endereço <strong>"' + clean + '"</strong> não foi localizado na tabela oficial do município de Imbé/RS. Confira a digitação.';
+        outrosBairrosSection.style.display = 'none';
+        outrosBairrosList.innerHTML = '';
+        notFoundCard.classList.add('visible');
         return;
       }
 
@@ -2654,6 +2876,7 @@
     streetInput.addEventListener('input', (e) => {
       resultCard.classList.remove('visible');
       crossBairroCard.classList.remove('visible');
+      notFoundCard.classList.remove('visible');
       renderSuggestions(e.target.value);
     });
 
