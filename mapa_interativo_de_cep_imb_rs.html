@@ -988,6 +988,28 @@
       <!-- 7. CAMADA INTERATIVA DOS 25 BAIRROS / LOCALIDADES DE IMBÉ -->
       <g id="bairros-layer"></g>
 
+      <!-- 7.1. RODOVIA ERS-786 (DE IMARA A PRESIDENTE) -->
+      <g id="rodovia-ers786" pointer-events="none">
+        <!-- 3D Base / Contorno da Rodovia -->
+        <path
+          d="M 284 24 L 282 42 L 274 102 L 266 158 L 258 208 L 250 262 L 242 308 L 234 358 L 228 402 L 222 446 L 214 494 L 202 568 L 199 594 L 196 620 L 192 644"
+          fill="none" stroke="#334155" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Pista Asfáltica (Padrão da Ponte) -->
+        <path
+          d="M 284 24 L 282 42 L 274 102 L 266 158 L 258 208 L 250 262 L 242 308 L 234 358 L 228 402 L 222 446 L 214 494 L 202 568 L 199 594 L 196 620 L 192 644"
+          fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Faixa Central Tracejada -->
+        <path
+          d="M 284 24 L 282 42 L 274 102 L 266 158 L 258 208 L 250 262 L 242 308 L 234 358 L 228 402 L 222 446 L 214 494 L 202 568 L 199 594 L 196 620 L 192 644"
+          fill="none" stroke="#ffffff" stroke-width="1.3" stroke-dasharray="5,4" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Escudo Rodoviário Turístico "ERS-786" -->
+        <g transform="translate(279, 70)" filter="url(#cardShadow)">
+          <rect x="-22" y="-8" width="44" height="16" rx="4" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.2" />
+          <text x="0" y="3.5" font-family="Trebuchet MS, sans-serif" font-size="8" font-weight="900" fill="#ffffff"
+            text-anchor="middle" letter-spacing="0.05em">ERS-786</text>
+        </g>
+      </g>
+
       <!-- 8. PONTE GIUSEPPE GARIBALDI (DIVISA IMBÉ <-> TRAMANDAÍ) -->
       <g id="ponte-garibaldi" filter="url(#cardShadow)">
         <!-- Pilares na água do canal -->
@@ -1544,9 +1566,10 @@
         corBorda3D: '#C2410C',
         corTexto: '#431407',
         strokeTexto: '#FFEDD5',
-        fontSize: 9.2,
-        labelPos: { x: 288, y: 404 },
-        path: 'M 234 358 Q 290 362, 344 362 L 334 446 Q 278 450, 222 446 Z',
+        fontSize: 7.2,
+        labelLines: ['Plano', 'D'],
+        labelPos: { x: 242, y: 381 },
+        path: 'M 234 358 L 257 359 L 251 403 L 228 402 Z',
         ruas: [
           { logradouro: 'Avenida José Elizeu Feliciano', cep: '94653-110' },
           { logradouro: 'Rua Aldo Roth', cep: '94653-130' },
@@ -1571,9 +1594,9 @@
         corBorda3D: '#9A3412',
         corTexto: '#FFFFFF',
         strokeTexto: '#7C2D12',
-        fontSize: 9.8,
-        labelPos: { x: 404, y: 382 },
-        path: 'M 344 362 Q 405 362, 466 358 L 460 402 Q 399 406, 339 402 Z',
+        fontSize: 11.5,
+        labelPos: { x: 360, y: 382 },
+        path: 'M 257 359 Q 360 362, 466 358 L 460 402 Q 355 406, 251 403 Z',
         ruas: [
           { logradouro: 'Avenida Beira-Mar', cep: '94653-210' },
           { logradouro: 'Avenida José Elizeu Feliciano', cep: '94653-180' },
@@ -1603,9 +1626,9 @@
         corBorda3D: '#9A3412',
         corTexto: '#FFFFFF',
         strokeTexto: '#7C2D12',
-        fontSize: 9.8,
-        labelPos: { x: 396, y: 425 },
-        path: 'M 339 402 Q 399 406, 460 402 L 453 446 Q 393 450, 334 446 Z',
+        fontSize: 12,
+        labelPos: { x: 340, y: 426 },
+        path: 'M 228 402 Q 344 406, 460 402 L 453 446 Q 336 454, 222 446 Z',
         ruas: [
           { logradouro: 'Avenida Academia Riograndense de Letras', cep: '94652-670' },
           { logradouro: 'Avenida Beira-Mar', cep: '94652-600' },
