@@ -277,6 +277,75 @@
       pointer-events: none;
     }
 
+    /* Tooltip Divertido estilo Duolingo para Hover nos Bairros */
+    .map-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      transform: translate(-50%, -125%) scale(0.92);
+      transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: #ffffff;
+      border: 2.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 6px 12px;
+      box-shadow: 0 4px 0 #cbd5e1, 0 12px 22px rgba(15, 23, 42, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .map-tooltip.visible {
+      opacity: 1;
+      transform: translate(-50%, -135%) scale(1);
+    }
+
+    .map-viewport.has-selection .map-tooltip {
+      display: none !important;
+    }
+
+    .tooltip-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+
+    .tooltip-text-col {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .tooltip-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+
+    .tooltip-hint {
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    /* Setinha inferior do balão de fala */
+    .map-tooltip::after {
+      content: '';
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 7px solid #ffffff;
+    }
+
     /* Drawer / Menu rápido de 25 Bairros */
     .bairros-drawer {
       position: absolute;
@@ -794,6 +863,15 @@
 <body>
 
   <div id="mapViewport" class="map-viewport" title="Clique fora de um bairro para voltar ao mapa geral">
+
+    <!-- Tooltip Divertido estilo Duolingo no Hover dos Bairros -->
+    <div id="mapTooltip" class="map-tooltip" role="tooltip" aria-hidden="true">
+      <span id="tooltipDot" class="tooltip-dot"></span>
+      <div class="tooltip-text-col">
+        <span id="tooltipTitle" class="tooltip-title">Bairro</span>
+        <span class="tooltip-hint">👆 Clique para pesquisar</span>
+      </div>
+    </div>
 
     <!-- Controles Superiores Direitos -->
     <div class="top-controls">
@@ -2271,6 +2349,9 @@
 
     const mapViewport = document.getElementById('mapViewport');
     const bairrosLayer = document.getElementById('bairros-layer');
+    const mapTooltip = document.getElementById('mapTooltip');
+    const tooltipDot = document.getElementById('tooltipDot');
+    const tooltipTitle = document.getElementById('tooltipTitle');
     const searchOverlay = document.getElementById('searchOverlay');
     const selectedBairroBadge = document.getElementById('selectedBairroBadge');
     const selectedBairroDot = document.getElementById('selectedBairroDot');
@@ -2358,6 +2439,31 @@
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const groupElementsById = {};
 
+    function showTooltip(bairro, event) {
+      if (!mapTooltip) return;
+      const displayName = bairro.nome === 'Barra Norte' ? 'Imbé Barra Norte' : bairro.nome;
+      tooltipTitle.textContent = displayName;
+      tooltipDot.style.backgroundColor = bairro.corTopo;
+      mapTooltip.style.borderColor = bairro.corBorda3D || '#cbd5e1';
+      moveTooltip(event);
+      mapTooltip.classList.add('visible');
+    }
+
+    function moveTooltip(event) {
+      if (!mapTooltip) return;
+      const rect = mapViewport.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const clampedX = Math.max(90, Math.min(rect.width - 90, x));
+      mapTooltip.style.left = `${clampedX}px`;
+      mapTooltip.style.top = `${y}px`;
+    }
+
+    function hideTooltip() {
+      if (!mapTooltip) return;
+      mapTooltip.classList.remove('visible');
+    }
+
     function initMap() {
       bairrosLayer.innerHTML = '';
       drawerList.innerHTML = '';
@@ -2415,8 +2521,23 @@
         group.appendChild(topPath);
         group.appendChild(label);
 
+        group.addEventListener('mouseenter', (e) => {
+          if (mapViewport.classList.contains('has-selection')) return;
+          showTooltip(bairro, e);
+        });
+
+        group.addEventListener('mousemove', (e) => {
+          if (mapViewport.classList.contains('has-selection')) return;
+          moveTooltip(e);
+        });
+
+        group.addEventListener('mouseleave', () => {
+          hideTooltip();
+        });
+
         group.addEventListener('click', (e) => {
           e.stopPropagation();
+          hideTooltip();
           selectBairro(bairro);
         });
 
@@ -2444,6 +2565,7 @@
     }
 
     function selectBairro(bairro) {
+      hideTooltip();
       selectedBairro = bairro;
       bairrosDrawer.classList.remove('open');
 
@@ -2475,6 +2597,7 @@
     }
 
     function resetToInitialState() {
+      hideTooltip();
       bairrosDrawer.classList.remove('open');
       fecharAvisoTransicao();
       if (!selectedBairro) return;
