@@ -43,9 +43,7 @@
     .map-viewport {
       position: relative;
       width: 100%;
-      max-width: 820px;
       height: 100vh;
-      min-height: 760px;
       background: #38bdf8;
       box-shadow: 0 25px 60px -12px rgba(7, 89, 133, 0.65);
       overflow: hidden;
@@ -54,7 +52,10 @@
     @media (min-width: 768px) {
       .map-viewport {
         height: 95vh;
-        max-height: 1120px;
+        max-height: 980px;
+        width: auto;
+        aspect-ratio: 640 / 980;
+        max-width: min(820px, calc(95vh * 640 / 980));
         border-radius: 32px;
         border: 6px solid #ffffff;
       }
@@ -130,7 +131,7 @@
     /* Controles superiores direitos */
     .top-controls {
       position: absolute;
-      top: 86px;
+      top: 18px;
       right: 16px;
       z-index: 30;
       display: flex;
@@ -186,7 +187,7 @@
     /* Card Popover de Transição do CEP */
     .transicao-card {
       position: absolute;
-      top: 132px;
+      top: 110px;
       right: 16px;
       z-index: 50;
       width: min(330px, 88vw);
@@ -279,7 +280,7 @@
     /* Drawer / Menu rápido de 25 Bairros */
     .bairros-drawer {
       position: absolute;
-      top: 132px;
+      top: 110px;
       right: 16px;
       z-index: 45;
       width: min(295px, 84vw);
@@ -835,7 +836,7 @@
     </div>
 
     <!-- SVG Ilustrado Completo de Imbé - RS (ViewBox 640 x 980) -->
-    <svg id="imbe-svg" viewBox="0 0 640 980" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <svg id="imbe-svg" viewBox="0 0 640 980" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <!-- Gradiente Oceano Atlântico vibrante -->
         <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
