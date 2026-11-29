@@ -12,6 +12,14 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 - Microanimações de ondas marítimas e elementos turísticos locais (Canal da Barra, Ponte Giuseppe Garibaldi, Lagoa Tramandaí).
 - Drawer lateral rápido como alternativa de seleção acessível para todos os 25 bairros.
 
+### 💡 Interface Limpa e Ajuda Sob Demanda (Efeito Bounce)
+- **Desobstrução do mapa**: Bairros superiores (como Imara e Santa Terezinha Norte) 100% visíveis em repouso, sem cards estáticos cobrindo o território.
+- **Botão circular de ajuda (`?`)**: Botão lúdico de 48px com relevo 3D, alinhado à vertical da Rosa dos Ventos.
+- **Painel temporizado com efeito *bounce***: Ao clicar em `?`, surgem suavemente com elasticidade o botão "⚠️ Aviso CEP" e a dica de operação (*"👆 Clique no seu bairro no mapa para buscar o novo CEP"*).
+- **Auto-recolhimento inteligente**: O painel de ajuda se fecha de forma autônoma após 5 segundos de inatividade ou ao clicar fora da área, restabelecendo o visual limpo do mapa.
+- **Card de transição dos novos CEPs**: Informa os prazos de vigência da mudança cadastral com fechamento automático em 6 segundos ou manual.
+- **Navegação rápida (Mapa Geral)**: Botão independente "🗺️ Mapa Geral" que surge com animação *bounce* ao selecionar qualquer bairro, garantindo retorno imediato à visão inicial com um clique.
+
 ### 🔍 Motor de Busca Inteligente por Endereço
 - **Tolerância a formatos reais de digitação:**
   - Extração inteligente de número residencial (`nº1051`, `n° 1051`, `n1051`, `1051`).

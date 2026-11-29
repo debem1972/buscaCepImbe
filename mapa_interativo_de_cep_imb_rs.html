@@ -9,6 +9,16 @@
     :root {
       --font-display: 'Trebuchet MS', 'Segoe UI Rounded', 'Arial Rounded MT Bold', system-ui, -apple-system, sans-serif;
       --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+      /* Variáveis de estilo e contraste do Botão de Ajuda (?) */
+      --help-btn-bg: #ffffff;
+      --help-btn-border: #e2e8f0;
+      --help-btn-shadow: #94a3b8;
+      /* Profundidade / relevo 3D (ajuste aqui para clarear ou escurecer) */
+      --help-btn-color: #0284c7;
+      --help-btn-hover-bg: #f0f9ff;
+      --help-btn-hover-border: #38bdf8;
+      --help-btn-hover-color: #0369a1;
     }
 
     * {
@@ -128,7 +138,98 @@
       animation-delay: -2.1s;
     }
 
-    /* Controles superiores direitos (posicionados abaixo da Rosa dos Ventos) */
+    /* Botão circular de Ajuda (?) em SVG simetricamente posicionado abaixo da Rosa dos Ventos */
+    .svg-help-btn {
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .svg-help-btn .help-shadow {
+      fill: var(--help-btn-shadow);
+      transition: fill 0.15s ease;
+    }
+
+    .svg-help-btn .help-circle {
+      transition: fill 0.15s ease, stroke 0.15s ease;
+    }
+
+    .svg-help-btn text {
+      transition: fill 0.15s ease;
+      user-select: none;
+    }
+
+    .svg-help-btn:hover .help-circle {
+      fill: var(--help-btn-hover-bg, #f0f9ff);
+      stroke: var(--help-btn-hover-border, #38bdf8);
+    }
+
+    .svg-help-btn:hover text {
+      fill: var(--help-btn-hover-color, #0369a1);
+    }
+
+    .svg-help-btn:hover {
+      transform: translate(592px, 104px);
+    }
+
+    .svg-help-btn:active {
+      transform: translate(592px, 108px);
+    }
+
+    /* Animação Bounce dedicada ao botão de Ajuda SVG */
+    @keyframes svgHelpBounceIn {
+      0% {
+        opacity: 0;
+        transform: translate(592px, 106px) scale(0.65);
+      }
+
+      60% {
+        opacity: 1;
+        transform: translate(592px, 106px) scale(1.08);
+      }
+
+      80% {
+        transform: translate(592px, 106px) scale(0.97);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translate(592px, 106px) scale(1);
+      }
+    }
+
+    .svg-help-btn.bounce-in {
+      transform-origin: 592px 106px;
+      animation: svgHelpBounceIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+    }
+
+    /* Animação Bounce estilo Duolingo */
+    @keyframes duoBounceIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.65) translateY(-8px);
+      }
+
+      60% {
+        opacity: 1;
+        transform: scale(1.06) translateY(2px);
+      }
+
+      80% {
+        transform: scale(0.97) translateY(-1px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .bounce-in {
+      animation: duoBounceIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+    }
+
+    /* Controles superiores direitos (posicionados sob demanda abaixo da Rosa dos Ventos) */
     .top-controls {
       position: absolute;
       top: 84px;
@@ -167,6 +268,10 @@
     }
 
     .duo-pill-btn.reset-btn {
+      position: absolute;
+      top: 84px;
+      right: 16px;
+      z-index: 35;
       background: #fef08a;
       border-color: #eab308;
       box-shadow: 0 4px 0 #ca8a04, 0 8px 16px rgba(15, 23, 42, 0.2);
@@ -197,11 +302,11 @@
       border-radius: 20px;
       padding: 13px 15px;
       display: none;
-      animation: transicaoPopIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .transicao-card.visible {
       display: block;
+      animation: duoBounceIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
     @keyframes transicaoPopIn {
@@ -815,17 +920,19 @@
       </div>
     </div>
 
-    <!-- Controles Superiores Direitos (Posicionados abaixo da Rosa dos Ventos) -->
-    <div class="top-controls">
+    <!-- Botão Independente de Retorno ao Mapa Geral (surge com efeito bounce ao selecionar bairro) -->
+    <button id="resetMapBtn" type="button" class="duo-pill-btn reset-btn hidden" aria-label="Voltar ao mapa geral">
+      <span>🗺️</span> Mapa Geral
+    </button>
+
+    <!-- Controles Superiores Direitos / Ajuda (Exibidos temporariamente sob demanda pelo botão ?) -->
+    <div id="topControls" class="top-controls hidden">
       <button id="avisoTransicaoBtn" type="button" class="duo-pill-btn aviso-btn"
         title="Aviso sobre a transição do CEP">
         <span>⚠️</span> Aviso CEP
       </button>
-      <button id="resetMapBtn" type="button" class="duo-pill-btn reset-btn hidden">
-        <span>🗺️</span> Mapa Geral
-      </button>
       <div id="helperHint" class="helper-hint">
-        👆 Clique em qualquer <strong>bairro</strong> no mapa para buscar o CEP
+        👆 Clique no seu <strong>bairro</strong> no mapa para buscar o novo CEP
       </div>
     </div>
 
@@ -1089,7 +1196,15 @@
         <polygon points="0,-2 6.5,14 0,10 -6.5,14" fill="#2563eb" />
       </g>
 
-      <!-- 11. SELO TURÍSTICO INFERIOR DIREITO -->
+      <!-- 10.1. BOTÃO DE AJUDA "?" SIMETRICAMENTE ABAIXO DA ROSA DOS VENTOS -->
+      <g id="helpToggleBtn" transform="translate(592, 106)" filter="url(#cardShadow)" class="svg-help-btn bounce-in"
+        role="button" tabindex="0" aria-label="Ajuda e avisos sobre o CEP" cursor="pointer">
+        <circle cx="0" cy="3" r="24" class="help-shadow" fill="var(--help-btn-shadow, #94a3b8)" />
+        <circle cx="0" cy="0" r="24" class="help-circle" fill="var(--help-btn-bg, #ffffff)"
+          stroke="var(--help-btn-border, #e2e8f0)" stroke-width="2.5" />
+        <text x="0" y="8" font-family="Trebuchet MS, sans-serif" font-size="24" font-weight="900"
+          fill="var(--help-btn-color, #0284c7)" text-anchor="middle">?</text>
+      </g>
       <g transform="translate(454, 902)" filter="url(#cardShadow)">
         <rect x="0" y="4" width="170" height="62" rx="20" fill="#cbd5e1" />
         <rect x="0" y="0" width="170" height="62" rx="20" fill="#fffbeb" stroke="#fde68a" stroke-width="2" />
@@ -2322,27 +2437,89 @@
     const notFoundTitle = document.getElementById('notFoundTitle');
     const notFoundMsg = document.getElementById('notFoundMsg');
     const outrosBairrosSection = document.getElementById('outrosBairrosSection');
-    const outrosBairrosList = document.getElementById('outrosBairrosList');
+    const helpToggleBtn = document.getElementById('helpToggleBtn');
+    const topControls = document.getElementById('topControls');
     const avisoTransicaoBtn = document.getElementById('avisoTransicaoBtn');
     const transicaoCard = document.getElementById('transicaoCard');
     const closeTransicaoBtn = document.getElementById('closeTransicaoBtn');
 
-    let transicaoTimer = null;
+    let helpInactivityTimer = null;
+    let transicaoAutoCloseTimer = null;
 
-    function abrirAvisoTransicao() {
-      transicaoCard.classList.add('visible');
-      if (transicaoTimer) clearTimeout(transicaoTimer);
-      transicaoTimer = setTimeout(() => {
-        fecharAvisoTransicao();
-      }, 15000);
+    function abrirPainelAjuda() {
+      if (helpInactivityTimer) clearTimeout(helpInactivityTimer);
+      if (transicaoAutoCloseTimer) clearTimeout(transicaoAutoCloseTimer);
+
+      helpToggleBtn.classList.add('hidden');
+      helpToggleBtn.classList.remove('bounce-in');
+
+      topControls.classList.remove('hidden');
+      topControls.classList.remove('bounce-in');
+      void topControls.offsetWidth;
+      topControls.classList.add('bounce-in');
+
+      iniciarTimerAjuda(5000);
     }
 
-    function fecharAvisoTransicao() {
-      if (transicaoTimer) {
-        clearTimeout(transicaoTimer);
-        transicaoTimer = null;
+    function fecharPainelAjuda() {
+      if (helpInactivityTimer) {
+        clearTimeout(helpInactivityTimer);
+        helpInactivityTimer = null;
       }
-      if (transicaoCard) transicaoCard.classList.remove('visible');
+      if (transicaoAutoCloseTimer) {
+        clearTimeout(transicaoAutoCloseTimer);
+        transicaoAutoCloseTimer = null;
+      }
+
+      transicaoCard.classList.remove('visible');
+      topControls.classList.add('hidden');
+      topControls.classList.remove('bounce-in');
+
+      if (!selectedBairro) {
+        helpToggleBtn.classList.remove('hidden');
+        helpToggleBtn.classList.remove('bounce-in');
+        helpToggleBtn.getBoundingClientRect();
+        helpToggleBtn.classList.add('bounce-in');
+      }
+    }
+
+    function iniciarTimerAjuda(ms = 5000) {
+      if (helpInactivityTimer) clearTimeout(helpInactivityTimer);
+      helpInactivityTimer = setTimeout(() => {
+        fecharPainelAjuda();
+      }, ms);
+    }
+
+    function abrirAvisoTransicao() {
+      if (helpInactivityTimer) {
+        clearTimeout(helpInactivityTimer);
+        helpInactivityTimer = null;
+      }
+
+      transicaoCard.classList.add('visible');
+
+      if (transicaoAutoCloseTimer) clearTimeout(transicaoAutoCloseTimer);
+      transicaoAutoCloseTimer = setTimeout(() => {
+        fecharAvisoTransicaoAuto();
+      }, 6000);
+    }
+
+    function fecharAvisoTransicaoAuto() {
+      if (transicaoAutoCloseTimer) {
+        clearTimeout(transicaoAutoCloseTimer);
+        transicaoAutoCloseTimer = null;
+      }
+      transicaoCard.classList.remove('visible');
+      iniciarTimerAjuda(5000);
+    }
+
+    function fecharAvisoTransicaoManual() {
+      if (transicaoAutoCloseTimer) {
+        clearTimeout(transicaoAutoCloseTimer);
+        transicaoAutoCloseTimer = null;
+      }
+      transicaoCard.classList.remove('visible');
+      iniciarTimerAjuda(5000);
     }
 
     function formatarDescricaoTrecho(bairroNome, rua) {
@@ -2485,6 +2662,8 @@
 
     function selectBairro(bairro) {
       hideTooltip();
+      fecharPainelAjuda();
+      helpToggleBtn.classList.add('hidden');
       selectedBairro = bairro;
 
       Object.values(groupElementsById).forEach((el) => el.classList.remove('is-selected'));
@@ -2495,8 +2674,10 @@
       }
 
       mapViewport.classList.add('has-selection');
-      helperHint.classList.add('hidden');
       resetMapBtn.classList.remove('hidden');
+      resetMapBtn.classList.remove('bounce-in');
+      void resetMapBtn.offsetWidth;
+      resetMapBtn.classList.add('bounce-in');
 
       const displayName = bairro.nome === 'Barra Norte' ? 'Imbé Barra Norte' : bairro.nome;
       selectedBairroTitle.textContent = displayName;
@@ -2516,7 +2697,7 @@
 
     function resetToInitialState() {
       hideTooltip();
-      fecharAvisoTransicao();
+      fecharPainelAjuda();
       if (!selectedBairro) return;
 
       selectedBairro = null;
@@ -2531,7 +2712,12 @@
       streetInput.blur();
 
       resetMapBtn.classList.add('hidden');
-      helperHint.classList.remove('hidden');
+      resetMapBtn.classList.remove('bounce-in');
+
+      helpToggleBtn.classList.remove('hidden');
+      helpToggleBtn.classList.remove('bounce-in');
+      helpToggleBtn.getBoundingClientRect();
+      helpToggleBtn.classList.add('bounce-in');
     }
 
     // ─── Utilitários de normalização e busca ──────────────────────────────────
@@ -2994,6 +3180,16 @@
       setTimeout(() => { copyCrossBtnText.textContent = 'Copiar'; }, 1800);
     });
 
+    helpToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      abrirPainelAjuda();
+    });
+
+    topControls.addEventListener('click', (e) => {
+      e.stopPropagation();
+      iniciarTimerAjuda(5000);
+    });
+
     avisoTransicaoBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       abrirAvisoTransicao();
@@ -3001,7 +3197,7 @@
 
     closeTransicaoBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      fecharAvisoTransicao();
+      fecharAvisoTransicaoManual();
     });
 
     transicaoCard.addEventListener('click', (e) => {
@@ -3009,14 +3205,14 @@
     });
 
     document.addEventListener('click', () => {
+      fecharPainelAjuda();
       resetToInitialState();
-      fecharAvisoTransicao();
     });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        fecharPainelAjuda();
         resetToInitialState();
-        fecharAvisoTransicao();
       }
     });
 
