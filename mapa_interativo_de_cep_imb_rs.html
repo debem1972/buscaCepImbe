@@ -168,42 +168,47 @@
       fill: var(--help-btn-hover-color, #0369a1);
     }
 
-    .svg-help-btn:hover {
-      transform: translate(592px, 104px);
+    .help-btn-content {
+      transform-origin: 0px 0px;
+      transition: transform 0.12s ease;
     }
 
-    .svg-help-btn:active {
-      transform: translate(592px, 108px);
+    .svg-help-btn:hover .help-btn-content {
+      transform: translateY(-2px);
     }
 
-    /* Animação Bounce dedicada ao botão de Ajuda SVG */
-    @keyframes svgHelpBounceIn {
+    .svg-help-btn:active .help-btn-content {
+      transform: translateY(2px);
+    }
+
+    /* Animação Bounce concêntrica dedicada ao botão de Ajuda (puramente scale a partir do centro 0,0) */
+    @keyframes helpScaleBounceIn {
       0% {
         opacity: 0;
-        transform: translate(592px, 106px) scale(0.65);
+        transform: scale(0.62);
       }
 
       60% {
         opacity: 1;
-        transform: translate(592px, 106px) scale(1.08);
+        transform: scale(1.08);
       }
 
       80% {
-        transform: translate(592px, 106px) scale(0.97);
+        transform: scale(0.97);
       }
 
       100% {
         opacity: 1;
-        transform: translate(592px, 106px) scale(1);
+        transform: scale(1);
       }
     }
 
-    .svg-help-btn.bounce-in {
-      transform-origin: 592px 106px;
-      animation: svgHelpBounceIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+    .svg-help-btn.help-bounce-in .help-btn-content {
+      transform-origin: 0px 0px;
+      animation: helpScaleBounceIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
-    /* Animação Bounce estilo Duolingo */
+    /* Animação Bounce estilo Duolingo para controles HTML */
     @keyframes duoBounceIn {
       0% {
         opacity: 0;
@@ -225,7 +230,9 @@
       }
     }
 
-    .bounce-in {
+    .top-controls.bounce-in,
+    .duo-pill-btn.bounce-in,
+    .transicao-card.bounce-in {
       animation: duoBounceIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
     }
 
@@ -1197,13 +1204,15 @@
       </g>
 
       <!-- 10.1. BOTÃO DE AJUDA "?" SIMETRICAMENTE ABAIXO DA ROSA DOS VENTOS -->
-      <g id="helpToggleBtn" transform="translate(592, 106)" filter="url(#cardShadow)" class="svg-help-btn bounce-in"
+      <g id="helpToggleBtn" transform="translate(592, 106)" filter="url(#cardShadow)" class="svg-help-btn"
         role="button" tabindex="0" aria-label="Ajuda e avisos sobre o CEP" cursor="pointer">
-        <circle cx="0" cy="3" r="24" class="help-shadow" fill="var(--help-btn-shadow, #94a3b8)" />
-        <circle cx="0" cy="0" r="24" class="help-circle" fill="var(--help-btn-bg, #ffffff)"
-          stroke="var(--help-btn-border, #e2e8f0)" stroke-width="2.5" />
-        <text x="0" y="8" font-family="Trebuchet MS, sans-serif" font-size="24" font-weight="900"
-          fill="var(--help-btn-color, #0284c7)" text-anchor="middle">?</text>
+        <g class="help-btn-content">
+          <circle cx="0" cy="3" r="24" class="help-shadow" fill="var(--help-btn-shadow, #94a3b8)" />
+          <circle cx="0" cy="0" r="24" class="help-circle" fill="var(--help-btn-bg, #ffffff)"
+            stroke="var(--help-btn-border, #e2e8f0)" stroke-width="2.5" />
+          <text x="0" y="8" font-family="Trebuchet MS, sans-serif" font-size="24" font-weight="900"
+            fill="var(--help-btn-color, #0284c7)" text-anchor="middle">?</text>
+        </g>
       </g>
       <g transform="translate(454, 902)" filter="url(#cardShadow)">
         <rect x="0" y="4" width="170" height="62" rx="20" fill="#cbd5e1" />
@@ -2443,6 +2452,7 @@
     const transicaoCard = document.getElementById('transicaoCard');
     const closeTransicaoBtn = document.getElementById('closeTransicaoBtn');
 
+    let isHelpOpen = false;
     let helpInactivityTimer = null;
     let transicaoAutoCloseTimer = null;
 
@@ -2450,8 +2460,10 @@
       if (helpInactivityTimer) clearTimeout(helpInactivityTimer);
       if (transicaoAutoCloseTimer) clearTimeout(transicaoAutoCloseTimer);
 
+      isHelpOpen = true;
+
       helpToggleBtn.classList.add('hidden');
-      helpToggleBtn.classList.remove('bounce-in');
+      helpToggleBtn.classList.remove('help-bounce-in');
 
       topControls.classList.remove('hidden');
       topControls.classList.remove('bounce-in');
@@ -2461,7 +2473,7 @@
       iniciarTimerAjuda(5000);
     }
 
-    function fecharPainelAjuda() {
+    function fecharPainelAjuda(comBounce = true) {
       if (helpInactivityTimer) {
         clearTimeout(helpInactivityTimer);
         helpInactivityTimer = null;
@@ -2471,22 +2483,28 @@
         transicaoAutoCloseTimer = null;
       }
 
+      // Se o painel já estava fechado, não executa nenhuma animação ou reflow
+      if (!isHelpOpen) return;
+      isHelpOpen = false;
+
       transicaoCard.classList.remove('visible');
       topControls.classList.add('hidden');
       topControls.classList.remove('bounce-in');
 
       if (!selectedBairro) {
         helpToggleBtn.classList.remove('hidden');
-        helpToggleBtn.classList.remove('bounce-in');
-        helpToggleBtn.getBoundingClientRect();
-        helpToggleBtn.classList.add('bounce-in');
+        helpToggleBtn.classList.remove('help-bounce-in');
+        if (comBounce) {
+          helpToggleBtn.getBoundingClientRect();
+          helpToggleBtn.classList.add('help-bounce-in');
+        }
       }
     }
 
     function iniciarTimerAjuda(ms = 5000) {
       if (helpInactivityTimer) clearTimeout(helpInactivityTimer);
       helpInactivityTimer = setTimeout(() => {
-        fecharPainelAjuda();
+        fecharPainelAjuda(true);
       }, ms);
     }
 
@@ -2496,6 +2514,7 @@
         helpInactivityTimer = null;
       }
 
+      isHelpOpen = true;
       transicaoCard.classList.add('visible');
 
       if (transicaoAutoCloseTimer) clearTimeout(transicaoAutoCloseTimer);
@@ -2662,8 +2681,9 @@
 
     function selectBairro(bairro) {
       hideTooltip();
-      fecharPainelAjuda();
+      fecharPainelAjuda(false);
       helpToggleBtn.classList.add('hidden');
+      helpToggleBtn.classList.remove('bounce-in');
       selectedBairro = bairro;
 
       Object.values(groupElementsById).forEach((el) => el.classList.remove('is-selected'));
@@ -2697,7 +2717,7 @@
 
     function resetToInitialState() {
       hideTooltip();
-      fecharPainelAjuda();
+      fecharPainelAjuda(false);
       if (!selectedBairro) return;
 
       selectedBairro = null;
@@ -2715,9 +2735,9 @@
       resetMapBtn.classList.remove('bounce-in');
 
       helpToggleBtn.classList.remove('hidden');
-      helpToggleBtn.classList.remove('bounce-in');
+      helpToggleBtn.classList.remove('help-bounce-in');
       helpToggleBtn.getBoundingClientRect();
-      helpToggleBtn.classList.add('bounce-in');
+      helpToggleBtn.classList.add('help-bounce-in');
     }
 
     // ─── Utilitários de normalização e busca ──────────────────────────────────
@@ -3205,13 +3225,13 @@
     });
 
     document.addEventListener('click', () => {
-      fecharPainelAjuda();
+      fecharPainelAjuda(true);
       resetToInitialState();
     });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        fecharPainelAjuda();
+        fecharPainelAjuda(true);
         resetToInitialState();
       }
     });
