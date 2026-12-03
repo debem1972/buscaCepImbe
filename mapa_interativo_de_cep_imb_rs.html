@@ -54,6 +54,7 @@
       position: relative;
       width: 100%;
       height: 100vh;
+      height: 100dvh;
       background: #38bdf8;
       box-shadow: 0 25px 60px -12px rgba(7, 89, 133, 0.65);
       overflow: hidden;
@@ -61,11 +62,12 @@
 
     @media (min-width: 768px) {
       .map-viewport {
-        height: 95vh;
+        box-sizing: content-box;
+        height: calc(95vh - 12px);
         max-height: 980px;
         width: auto;
         aspect-ratio: 640 / 980;
-        max-width: min(820px, calc(95vh * 640 / 980));
+        max-width: min(820px, calc((95vh - 12px) * 640 / 980));
         border-radius: 32px;
         border: 6px solid #ffffff;
       }
@@ -987,6 +989,28 @@
           <stop offset="100%" stop-color="#facc15" />
         </linearGradient>
 
+        <!-- Gradientes do Logo Oficial de Imbé -->
+        <linearGradient id="imbeSunGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fb923c" />
+          <stop offset="55%" stop-color="#f97316" />
+          <stop offset="100%" stop-color="#f43f5e" />
+        </linearGradient>
+        <linearGradient id="imbeDolphinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#334155" />
+          <stop offset="55%" stop-color="#475569" />
+          <stop offset="100%" stop-color="#94a3b8" />
+        </linearGradient>
+        <linearGradient id="imbeWaveLightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#0284c7" />
+          <stop offset="50%" stop-color="#38bdf8" />
+          <stop offset="100%" stop-color="#0ea5e9" />
+        </linearGradient>
+        <linearGradient id="imbeWaveDarkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#0369a1" />
+          <stop offset="60%" stop-color="#0284c7" />
+          <stop offset="100%" stop-color="#0ea5e9" />
+        </linearGradient>
+
         <!-- Sombra projetada estilo Duolingo -->
         <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="130%">
           <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.25" />
@@ -1007,7 +1031,7 @@
       </defs>
 
       <!-- 1. OCEANO ATLÂNTICO (LADO LESTE E FOZ SUL) -->
-      <rect x="0" y="0" width="640" height="980" fill="url(#oceanGrad)" />
+      <rect x="0" y="-500" width="640" height="1980" fill="url(#oceanGrad)" />
 
       <!-- Cristas de Ondas Animadas no Oceano -->
       <g id="ocean-waves-layer">
@@ -1027,19 +1051,19 @@
       </g>
 
       <!-- Espuma branca da arrebentação ao longo de toda a costa de Imbé -->
-      <path d="M 552 0 L 434 836 Q 426 862, 405 872" fill="none" stroke="#ffffff" stroke-width="11"
+      <path d="M 622.6 -500 L 434 836 Q 426 862, 405 872" fill="none" stroke="#ffffff" stroke-width="11"
         stroke-linecap="round" opacity="0.58" />
-      <path d="M 544 0 L 426 832 Q 418 855, 398 864" fill="none" stroke="#bae6fd" stroke-width="5"
+      <path d="M 614.9 -500 L 426 832 Q 418 855, 398 864" fill="none" stroke="#bae6fd" stroke-width="5"
         stroke-linecap="round" opacity="0.85" />
 
       <!-- 2. CONTINENTE VERDE (OESTE / ÁREA RURAL DE IMBÉ) -->
-      <path d="M 0 0 L 526 0 L 414 845 L 0 845 Z" fill="url(#landGrad)" />
+      <path d="M 0 -500 L 592.3 -500 L 414 845 L 0 845 Z" fill="url(#landGrad)" />
 
       <!-- Território de Tramandaí - RS (Abaixo do Canal da Barra, lado Sul) -->
-      <path d="M 0 902 L 386 902 Q 402 925, 392 980 L 0 980 Z" fill="#fef08a" />
-      <path d="M 0 912 L 372 912 Q 384 934, 376 980 L 0 980 Z" fill="#65a30d" />
+      <path d="M 0 902 L 386 902 Q 402 925, 392 980 L 340 1480 L 0 1480 Z" fill="#fef08a" />
+      <path d="M 0 912 L 372 912 Q 384 934, 376 980 L 324 1480 L 0 1480 Z" fill="#65a30d" />
       <!-- Espuma na praia de Tramandaí (Sul da Barra) -->
-      <path d="M 398 912 Q 406 942, 396 980" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"
+      <path d="M 398 912 Q 406 942, 396 980 L 344 1480" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"
         opacity="0.55" />
 
       <!-- 3. LAGOA TRAMANDAÍ E CANAL DA BARRA DESAGUANDO NO OCEANO -->
@@ -1078,7 +1102,7 @@
         text-anchor="middle" opacity="0.9" transform="rotate(-82 562 485)">OCEANO ATLÂNTICO</text>
 
       <!-- 4. FAIXA DE AREIA LITORÂNEA (PRAIA DE IMBÉ) -->
-      <path d="M 518 36 L 542 0 L 556 0 L 432 842 L 392 842 Z" fill="url(#sandGrad)" />
+      <path d="M 518 36 L 542 0 L 615.6 -500 L 629.6 -500 L 432 842 L 392 842 Z" fill="url(#sandGrad)" />
 
       <!-- 5. BASE EM RELEVO CREME DA PENÍNSULA DE IMBÉ -->
       <path
@@ -1167,7 +1191,7 @@
       </g>
 
       <!-- 9. HEADER TURÍSTICO SUPERIOR ESQUERDO: PESQUISE SEU CEP COM LUPA ESTILO DUOLINGO -->
-      <g transform="translate(16, 14)" filter="url(#cardShadow)">
+      <g id="pesquiseCepBadge" transform="translate(16, 14)" filter="url(#cardShadow)">
         <rect x="0" y="4" width="196" height="70" rx="20" fill="#cbd5e1" />
         <rect x="0" y="0" width="196" height="70" rx="20" fill="#fffbeb" stroke="#fde68a" stroke-width="2.5" />
         <!-- Lupa Estilo Duolingo (lúdica, 3D, chunky) -->
@@ -1195,7 +1219,7 @@
       </g>
 
       <!-- 10. ROSA DOS VENTOS "N" (CANTO SUPERIOR DIREITO) -->
-      <g transform="translate(592, 46)" filter="url(#cardShadow)">
+      <g id="rosaDosVentos" transform="translate(592, 46)" filter="url(#cardShadow)">
         <circle cx="0" cy="3" r="24" fill="#cbd5e1" />
         <circle cx="0" cy="0" r="24" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
         <text x="0" y="-6" font-family="Trebuchet MS, sans-serif" font-size="11.5" font-weight="900" fill="#1e3a8a"
@@ -1214,19 +1238,21 @@
             fill="var(--help-btn-color, #0284c7)" text-anchor="middle">?</text>
         </g>
       </g>
-      <g transform="translate(454, 902)" filter="url(#cardShadow)">
-        <rect x="0" y="4" width="170" height="62" rx="20" fill="#cbd5e1" />
-        <rect x="0" y="0" width="170" height="62" rx="20" fill="#fffbeb" stroke="#fde68a" stroke-width="2" />
-        <path d="M 16 26 Q 28 16, 40 26 T 64 26" fill="none" stroke="#0284c7" stroke-width="4.5"
-          stroke-linecap="round" />
-        <path d="M 16 37 Q 28 27, 40 37 T 64 37" fill="none" stroke="#38bdf8" stroke-width="4.5"
-          stroke-linecap="round" />
-        <text x="115" y="26" font-family="Trebuchet MS, sans-serif" font-size="18.5" font-weight="900" fill="#1e3a8a"
-          text-anchor="middle">Imbé</text>
-        <text x="115" y="40" font-family="system-ui, sans-serif" font-size="8.5" font-weight="700" fill="#0369a1"
-          text-anchor="middle">Natureza, lazer e</text>
-        <text x="115" y="50" font-family="system-ui, sans-serif" font-size="8.5" font-weight="700" fill="#0369a1"
-          text-anchor="middle">qualidade de vida.</text>
+      <!-- 10.2. BADGE OFICIAL DO MUNICÍPIO DE IMBÉ -->
+      <g id="imbeOfficialBadge" transform="translate(440, 900)" filter="url(#cardShadow)">
+        <rect x="0" y="4" width="184" height="64" rx="20" fill="#cbd5e1" />
+        <rect x="0" y="0" width="184" height="64" rx="20" fill="#fffbeb" stroke="#fde68a" stroke-width="2" />
+        <!-- Emblema Oficial: Sol, Golfinho e Ondas -->
+        <g transform="translate(10, 5) scale(0.54)">
+          <circle cx="62" cy="34" r="24" fill="url(#imbeSunGrad)" />
+          <path d="M 14 70 C 10 50, 18 24, 34 15 C 32 11, 29 7, 25 5 C 34 4, 42 7, 47 13 C 59 13, 72 20, 80 31 C 85 33, 89 35, 89 38 C 89 41, 83 42, 77 41 C 69 44, 60 40, 50 36 C 48 41, 47 47, 49 53 C 42 54, 36 51, 33 45 C 24 50, 19 60, 20 71 C 23 73, 25 76, 23 79 C 19 77, 16 74, 14 70 Z" fill="url(#imbeDolphinGrad)" />
+          <path d="M 19 68 C 19 55, 25 44, 35 39 C 43 35, 53 33, 66 36 C 60 39, 52 38, 46 36 C 37 39, 27 46, 22 65 Z" fill="#cbd5e1" opacity="0.88" />
+          <path d="M 21 80 C 34 72, 48 72, 60 77 C 71 81, 82 78, 92 70 C 83 82, 70 86, 56 82 C 44 78, 32 78, 21 80 Z" fill="url(#imbeWaveLightGrad)" />
+          <path d="M 22 83 C 34 81, 46 82, 57 86 C 70 90, 82 86, 92 75 C 83 92, 66 98, 48 95 C 35 93, 27 89, 22 83 Z" fill="url(#imbeWaveDarkGrad)" />
+        </g>
+        <!-- Tipografia e Slogan Oficial -->
+        <text x="120" y="34" font-family="'Trebuchet MS', 'Segoe UI Rounded', 'Arial Rounded MT Bold', sans-serif" font-size="27" font-weight="900" fill="#0072bc" text-anchor="middle" letter-spacing="-0.5">Imbé</text>
+        <text x="120" y="48" font-family="system-ui, -apple-system, sans-serif" font-size="7.4" font-weight="800" fill="#0072bc" text-anchor="middle" letter-spacing="0.25">UM LUGAR CHEIO DE VIDA</text>
       </g>
     </svg>
 
@@ -3236,6 +3262,38 @@
       }
     });
 
+    function ajustarViewBoxMobile() {
+      const svg = document.getElementById('imbe-svg');
+      const vp = document.getElementById('mapViewport');
+      const badge = document.getElementById('pesquiseCepBadge');
+      const rosa = document.getElementById('rosaDosVentos');
+      const helpBtn = document.getElementById('helpToggleBtn');
+      const officialBadge = document.getElementById('imbeOfficialBadge');
+      if (!svg || !vp) return;
+
+      if (window.innerWidth < 768) {
+        const rect = vp.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const viewH = Math.max(980, 640 * (rect.height / rect.width));
+          const yMin = -(viewH - 980) / 2;
+          svg.setAttribute('viewBox', `0 ${yMin.toFixed(2)} 640 ${viewH.toFixed(2)}`);
+          if (badge) badge.setAttribute('transform', `translate(16, ${(14 + yMin).toFixed(2)})`);
+          if (rosa) rosa.setAttribute('transform', `translate(592, ${(46 + yMin).toFixed(2)})`);
+          if (helpBtn) helpBtn.setAttribute('transform', `translate(592, ${(106 + yMin).toFixed(2)})`);
+          if (officialBadge) officialBadge.setAttribute('transform', `translate(440, ${(900 - yMin).toFixed(2)})`);
+          return;
+        }
+      }
+      svg.setAttribute('viewBox', '0 0 640 980');
+      if (badge) badge.setAttribute('transform', 'translate(16, 14)');
+      if (rosa) rosa.setAttribute('transform', 'translate(592, 46)');
+      if (helpBtn) helpBtn.setAttribute('transform', 'translate(592, 106)');
+      if (officialBadge) officialBadge.setAttribute('transform', 'translate(440, 900)');
+    }
+
+    window.addEventListener('resize', ajustarViewBoxMobile);
+    window.addEventListener('orientationchange', ajustarViewBoxMobile);
+    ajustarViewBoxMobile();
     initMap();
   </script>
 </body>
