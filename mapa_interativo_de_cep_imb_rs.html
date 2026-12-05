@@ -1039,6 +1039,26 @@
       animation: micPulse 1.1s ease-in-out infinite;
     }
 
+    .duo-btn-mic.is-listening #micIcon {
+      display: none;
+    }
+
+    .duo-btn-mic:not(.is-listening) #earIcon {
+      display: none;
+    }
+
+    .voice-toggle-btn {
+      background: #f0f9ff;
+      color: #0369a1;
+      border-color: #38bdf8;
+    }
+
+    .voice-toggle-btn.is-muted {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
     @keyframes micPulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.06); }
@@ -1122,6 +1142,10 @@
         title="Aviso sobre a transição do CEP">
         <span aria-hidden="true">⚠️</span> Aviso CEP
       </button>
+      <button id="voiceMuteToggleBtn" type="button" class="duo-pill-btn voice-toggle-btn hidden"
+        aria-label="Desativar leitura por voz" aria-pressed="false" title="Ativar ou desativar leitura em voz alta">
+        <span id="voiceMuteIcon" aria-hidden="true">🔊</span> <span id="voiceMuteText">Voz Ativa</span>
+      </button>
       <div id="helperHint" class="helper-hint">
         <span aria-hidden="true">👆</span> Clique no seu <strong>bairro</strong> no mapa para buscar o novo CEP
       </div>
@@ -1129,12 +1153,12 @@
 
     <!-- Card de Aviso sobre a Transição do CEP -->
     <div id="transicaoCard" class="transicao-card" role="dialog" aria-modal="true" aria-hidden="true"
-      aria-label="Aviso sobre a transição do CEP em Imbé">
+      aria-label="Aviso sobre a transição do CEP em Imbé" aria-describedby="transicaoBody">
       <div class="transicao-header">
         <span class="transicao-title"><span aria-hidden="true">⚠️</span> Aviso de Transição</span>
         <button id="closeTransicaoBtn" type="button" class="transicao-close-btn" aria-label="Fechar aviso">✕</button>
       </div>
-      <div class="transicao-body">
+      <div id="transicaoBody" class="transicao-body">
         Os novos CEPs já estão vigentes desde <strong>30/10/2026</strong>. O antigo, <strong>95625-000</strong>, ainda
         será
         aceito
@@ -1469,12 +1493,17 @@
           aria-expanded="false" aria-controls="suggestionsList" />
         <button id="voiceSearchBtn" type="button" class="duo-btn-mic hidden" title="Falar endereço"
           aria-label="Buscar endereço por voz" aria-pressed="false">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+          <svg id="micIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
             <line x1="12" y1="19" x2="12" y2="23"></line>
             <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+          <svg id="earIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"></path>
+            <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"></path>
           </svg>
         </button>
         <button type="submit" class="duo-btn-search" title="Buscar CEP" aria-label="Buscar CEP">
@@ -2694,9 +2723,13 @@
     const topControls = document.getElementById('topControls');
     const avisoTransicaoBtn = document.getElementById('avisoTransicaoBtn');
     const transicaoCard = document.getElementById('transicaoCard');
+    const transicaoBody = document.getElementById('transicaoBody');
     const closeTransicaoBtn = document.getElementById('closeTransicaoBtn');
     const liveAnnouncer = document.getElementById('liveAnnouncer');
     const voiceSearchBtn = document.getElementById('voiceSearchBtn');
+    const voiceMuteToggleBtn = document.getElementById('voiceMuteToggleBtn');
+    const voiceMuteIcon = document.getElementById('voiceMuteIcon');
+    const voiceMuteText = document.getElementById('voiceMuteText');
     const speakCepBtn = document.getElementById('speakCepBtn');
     const speakCrossCepBtn = document.getElementById('speakCrossCepBtn');
     const seoBairrosDirectory = document.getElementById('seoBairrosDirectory');
@@ -2707,6 +2740,12 @@
     let lastFocusedBeforeSearch = null;
     let pendingVoiceSpeak = false;
     let activeRecognition = null;
+    let isVoiceOutputEnabled = true;
+
+    try {
+      const savedVoicePref = localStorage.getItem('imbe_cep_voice_enabled');
+      if (savedVoicePref === 'false') isVoiceOutputEnabled = false;
+    } catch (err) {}
 
     function announce(message) {
       if (!liveAnnouncer) return;
@@ -2729,23 +2768,70 @@
       return String(cep || '').replace('-', ', ');
     }
 
-    function falarTexto(texto) {
-      if (!('speechSynthesis' in window) || !texto) return;
+    function pararFala() {
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (err) {}
+      }
+    }
+
+    function atualizarEstadoBotaoMudo() {
+      if (!voiceMuteToggleBtn) return;
+      voiceMuteToggleBtn.classList.toggle('is-muted', !isVoiceOutputEnabled);
+      voiceMuteToggleBtn.setAttribute('aria-pressed', String(!isVoiceOutputEnabled));
+      voiceMuteToggleBtn.setAttribute('aria-label', isVoiceOutputEnabled ? 'Desativar leitura por voz' : 'Ativar leitura por voz');
+      if (voiceMuteIcon) voiceMuteIcon.textContent = isVoiceOutputEnabled ? '🔊' : '🔇';
+      if (voiceMuteText) voiceMuteText.textContent = isVoiceOutputEnabled ? 'Voz Ativa' : 'Voz Muda';
+      if (speakCepBtn) speakCepBtn.classList.toggle('hidden', !isVoiceOutputEnabled);
+      if (speakCrossCepBtn) speakCrossCepBtn.classList.toggle('hidden', !isVoiceOutputEnabled);
+    }
+
+    function falarTexto(texto, onEndCallback = null) {
+      if (!isVoiceOutputEnabled || !('speechSynthesis' in window) || !texto) {
+        if (typeof onEndCallback === 'function') onEndCallback(false);
+        return;
+      }
       try {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(texto);
         utterance.lang = 'pt-BR';
         utterance.rate = 1.0;
+        let finished = false;
+        const done = () => {
+          if (finished) return;
+          finished = true;
+          if (typeof onEndCallback === 'function') onEndCallback(true);
+        };
+        utterance.onend = done;
+        utterance.onerror = done;
         window.speechSynthesis.speak(utterance);
       } catch (err) {
-        // Falha silenciosa se o navegador bloquear síntese de voz
+        if (typeof onEndCallback === 'function') onEndCallback(false);
       }
     }
 
     function initVoiceFeatures() {
       if ('speechSynthesis' in window) {
-        if (speakCepBtn) speakCepBtn.classList.remove('hidden');
-        if (speakCrossCepBtn) speakCrossCepBtn.classList.remove('hidden');
+        if (voiceMuteToggleBtn) {
+          voiceMuteToggleBtn.classList.remove('hidden');
+          voiceMuteToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            isVoiceOutputEnabled = !isVoiceOutputEnabled;
+            try {
+              localStorage.setItem('imbe_cep_voice_enabled', String(isVoiceOutputEnabled));
+            } catch (err) {}
+            if (!isVoiceOutputEnabled) {
+              pararFala();
+              announce('Leitura por voz desativada.');
+            } else {
+              announce('Leitura por voz ativada.');
+            }
+            atualizarEstadoBotaoMudo();
+            iniciarTimerAjuda(5000);
+          });
+        }
+        atualizarEstadoBotaoMudo();
       }
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2849,6 +2935,7 @@
       // Se o painel já estava fechado, não executa nenhuma animação ou reflow
       if (!isHelpOpen) return;
       isHelpOpen = false;
+      pararFala();
       helpToggleBtn.setAttribute('aria-expanded', 'false');
 
       transicaoCard.classList.remove('visible');
@@ -2874,10 +2961,21 @@
       }, ms);
     }
 
+    function agendarFechamentoAviso(ms = 6000) {
+      if (transicaoAutoCloseTimer) clearTimeout(transicaoAutoCloseTimer);
+      transicaoAutoCloseTimer = setTimeout(() => {
+        fecharAvisoTransicaoAuto();
+      }, ms);
+    }
+
     function abrirAvisoTransicao() {
       if (helpInactivityTimer) {
         clearTimeout(helpInactivityTimer);
         helpInactivityTimer = null;
+      }
+      if (transicaoAutoCloseTimer) {
+        clearTimeout(transicaoAutoCloseTimer);
+        transicaoAutoCloseTimer = null;
       }
 
       isHelpOpen = true;
@@ -2886,10 +2984,21 @@
       avisoTransicaoBtn.setAttribute('aria-expanded', 'true');
       setTimeout(() => closeTransicaoBtn.focus(), 60);
 
-      if (transicaoAutoCloseTimer) clearTimeout(transicaoAutoCloseTimer);
-      transicaoAutoCloseTimer = setTimeout(() => {
-        fecharAvisoTransicaoAuto();
-      }, 10000);
+      const textoAviso = transicaoBody
+        ? transicaoBody.textContent.replace(/\s+/g, ' ').trim().replace('95625-000', '95625, 000')
+        : '';
+
+      if (isVoiceOutputEnabled && 'speechSynthesis' in window && textoAviso) {
+        falarTexto(`Aviso de Transição. ${textoAviso}`, () => {
+          if (transicaoCard.classList.contains('visible')) {
+            agendarFechamentoAviso(3500);
+          }
+        });
+        // Segurança máxima caso o navegador não dispare onend da síntese
+        agendarFechamentoAviso(20000);
+      } else {
+        agendarFechamentoAviso(10000);
+      }
     }
 
     function fecharAvisoTransicaoAuto() {
@@ -2897,6 +3006,7 @@
         clearTimeout(transicaoAutoCloseTimer);
         transicaoAutoCloseTimer = null;
       }
+      pararFala();
       transicaoCard.classList.remove('visible');
       transicaoCard.setAttribute('aria-hidden', 'true');
       avisoTransicaoBtn.setAttribute('aria-expanded', 'false');
@@ -2908,6 +3018,7 @@
         clearTimeout(transicaoAutoCloseTimer);
         transicaoAutoCloseTimer = null;
       }
+      pararFala();
       transicaoCard.classList.remove('visible');
       transicaoCard.setAttribute('aria-hidden', 'true');
       avisoTransicaoBtn.setAttribute('aria-expanded', 'false');
