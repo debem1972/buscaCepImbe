@@ -36,15 +36,16 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 - **Navegação completa por teclado:** Todos os **25 bairros** no mapa SVG, o botão de ajuda (`?`), os diálogos e a lista de sugestões são operáveis via `Tab`, `Enter`, `Space`, setas (`ArrowUp`/`ArrowDown`) e `Escape`, com foco visível de alto contraste (`:focus-visible`) e *skip link*.
 - **Suporte a leitores de tela:** Semântica HTML (`role="main"`, `<h1>` e índice de bairros acessível), `aria-label` descritivo por bairro/CEP, gerenciamento de foco nos diálogos, isolamento de elementos decorativos (`aria-hidden="true"`) e regiões `aria-live="polite"` para anunciar resultados e cópia de CEP.
 - **Busca por voz e leitura em voz alta (Web Speech API):**
-  - Botão de microfone (`SpeechRecognition` em `pt-BR`, exibido em navegadores compatíveis) para ditar o nome da rua ou avenida.
-  - Botão **Ouvir** (`speechSynthesis` em `pt-BR`) nos cards de resultado para leitura do CEP em voz alta, além de leitura automática quando a busca é feita por voz.
+  - Botão de microfone (`SpeechRecognition` em `pt-BR`, exibido em navegadores compatíveis) com transição para ícone de orelha durante a escuta para ditar o nome da rua ou avenida.
+  - Botão **Ouvir** (`speechSynthesis` em `pt-BR`) nos cards de resultado, leitura sincronizada do Aviso CEP e botão global **Voz Ativa / Voz Muda** para silenciar a síntese de voz a qualquer momento.
 - **Conforto visual:** Suporte a `@media (prefers-reduced-motion: reduce)` respeitando a preferência de movimento reduzido do sistema operacional.
 - **SEO Técnico:** Metadados (`description`, `robots`, Open Graph, Twitter Card), dados estruturados `JSON-LD` (`schema.org/WebApplication` e `Place` para Imbé/RS) e índice semântico de bairros e faixas de CEP para indexação em buscadores.
+- **Consulta ao Documento Original:** Botão **📄 PDF Oficial** no painel de ajuda (`?`) para download/abertura direta da tabela oficial em PDF (`Novos_CEPs_Imbe_Contaltec.pdf`).
 
-### ⚡ Arquitetura Leve e 100% Offline
-- Implementado como **Single-File Application** (HTML5 + CSS3 + JavaScript puro).
-- Zero dependências externas, bundlers ou requisições de rede.
-- Funciona instantaneamente direto do arquivo local em qualquer navegador moderno (desktop e mobile).
+### 📱 Arquitetura Modular, PWA e 100% Offline
+- Estruturado em **HTML5 + CSS3 + JavaScript puro** separados em módulos limpos, sem dependências externas ou bundlers.
+- **Progressive Web App (PWA):** Inclui `manifest.webmanifest`, ícones dedicados (`192x192`, `512x512`, `apple-touch-icon` e favicon) e Service Worker (`sw.js`) com cache offline de todos os recursos e do PDF oficial.
+- Funciona tanto via servidor web/GitHub Pages (com instalação PWA) quanto diretamente pelo arquivo `index.html`.
 
 ---
 
@@ -60,7 +61,16 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 
 ```
 projetoNovoCEP/
-├── mapa_interativo_de_cep_imb_rs.html   # Aplicação completa (Single-File)
+├── index.html                           # Aplicação principal (SEO, PWA, HTML e SVG)
+├── manifest.webmanifest                 # Manifesto PWA (ícones, tema e modo standalone)
+├── sw.js                                # Service Worker para cache e uso offline
+├── css/
+│   └── styles.css                       # Estilos da interface, mapa e acessibilidade
+├── js/
+│   ├── bairros-data.js                  # Base oficial dos 25 bairros e 733 logradouros
+│   └── app.js                           # Lógica do mapa, busca, acessibilidade, voz e PWA
+├── icons/                               # Ícones PWA (32px, 180px, 192px e 512px)
+├── mapa_interativo_de_cep_imb_rs.html   # Versão monolítica original (backup)
 ├── README.md                            # Documentação do projeto
 ├── roadmapAppNovoCEPmapaInterativo.md   # Roadmap e status das fases do projeto
 └── projetoNovoCep/                      # Materiais de apoio e referências visuais
@@ -77,8 +87,7 @@ projetoNovoCEP/
 ## 🚀 Como Executar
 
 1. Clone ou baixe este repositório.
-2. Dê um duplo clique no arquivo [`mapa_interativo_de_cep_imb_rs.html`](mapa_interativo_de_cep_imb_rs.html) para abri-lo diretamente em seu navegador (Google Chrome, Firefox, Safari, Edge ou navegador mobile).
-3. Não requer instalação, Node.js ou servidor web ativo.
+2. Abra [`index.html`](index.html) diretamente no navegador **ou** sirva a pasta via servidor HTTP/HTTPS (ex.: `python3 -m http.server 8000` ou **GitHub Pages**) para habilitar a instalação como **PWA** e o cache offline via Service Worker.
 
 ---
 
