@@ -1098,6 +1098,14 @@
       font-family: inherit;
     }
 
+    /* Botão do Documento Oficial em PDF */
+    .tabela-oficial-btn {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #34d399;
+      text-decoration: none;
+    }
+
     /* Respeito à preferência de movimento reduzido do sistema operacional */
     @media (prefers-reduced-motion: reduce) {
       *,
@@ -1142,6 +1150,13 @@
         title="Aviso sobre a transição do CEP">
         <span aria-hidden="true">⚠️</span> Aviso CEP
       </button>
+      <a id="pdfOficialBtn" class="duo-pill-btn tabela-oficial-btn"
+        href="projetoNovoCep/Novos_CEPs_Imbe_Contaltec.pdf" target="_blank" rel="noopener noreferrer"
+        download="Novos_CEPs_Imbe_Contaltec.pdf"
+        aria-label="Baixar ou abrir documento oficial em PDF com os novos CEPs de Imbé (930 KB)"
+        title="Baixar documento oficial em PDF (930 KB)">
+        <span aria-hidden="true">📄</span> PDF Oficial
+      </a>
       <button id="voiceMuteToggleBtn" type="button" class="duo-pill-btn voice-toggle-btn hidden"
         aria-label="Desativar leitura por voz" aria-pressed="false" title="Ativar ou desativar leitura em voz alta">
         <span id="voiceMuteIcon" aria-hidden="true">🔊</span> <span id="voiceMuteText">Voz Ativa</span>
@@ -3876,6 +3891,14 @@
     transicaoCard.addEventListener('click', (e) => {
       e.stopPropagation();
     });
+
+    const pdfOficialBtn = document.getElementById('pdfOficialBtn');
+    if (pdfOficialBtn) {
+      pdfOficialBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        iniciarTimerAjuda(5000);
+      });
+    }
 
     document.addEventListener('click', () => {
       fecharPainelAjuda(true);
