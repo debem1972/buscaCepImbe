@@ -30,7 +30,16 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
   - Ruas extensas divididas por trechos numéricos e lados (par/ímpar) entregam o CEP exato conforme o número digitado.
   - Caso o número não seja informado para uma rua com múltiplos trechos, o app apresenta as faixas em cartões interativos para seleção com um clique.
 - **Sugestões em tempo real:** Lista dinâmica de logradouros filtrados conforme a digitação.
-- **Cópia com um clique:** Botão dedicado para copiar o código postal formatado diretamente para a área de transferência com feedback visual.
+- **Cópia com um clique:** Botão dedicado para copiar o código postal formatado diretamente para a área de transferência com feedback visual e anúncio para leitores de tela.
+
+### ♿ Acessibilidade (WAI-ARIA), Busca por Voz e SEO
+- **Navegação completa por teclado:** Todos os **25 bairros** no mapa SVG, o botão de ajuda (`?`), os diálogos e a lista de sugestões são operáveis via `Tab`, `Enter`, `Space`, setas (`ArrowUp`/`ArrowDown`) e `Escape`, com foco visível de alto contraste (`:focus-visible`) e *skip link*.
+- **Suporte a leitores de tela:** Semântica HTML (`role="main"`, `<h1>` e índice de bairros acessível), `aria-label` descritivo por bairro/CEP, gerenciamento de foco nos diálogos, isolamento de elementos decorativos (`aria-hidden="true"`) e regiões `aria-live="polite"` para anunciar resultados e cópia de CEP.
+- **Busca por voz e leitura em voz alta (Web Speech API):**
+  - Botão de microfone (`SpeechRecognition` em `pt-BR`, exibido em navegadores compatíveis) para ditar o nome da rua ou avenida.
+  - Botão **Ouvir** (`speechSynthesis` em `pt-BR`) nos cards de resultado para leitura do CEP em voz alta, além de leitura automática quando a busca é feita por voz.
+- **Conforto visual:** Suporte a `@media (prefers-reduced-motion: reduce)` respeitando a preferência de movimento reduzido do sistema operacional.
+- **SEO Técnico:** Metadados (`description`, `robots`, Open Graph, Twitter Card), dados estruturados `JSON-LD` (`schema.org/WebApplication` e `Place` para Imbé/RS) e índice semântico de bairros e faixas de CEP para indexação em buscadores.
 
 ### ⚡ Arquitetura Leve e 100% Offline
 - Implementado como **Single-File Application** (HTML5 + CSS3 + JavaScript puro).
