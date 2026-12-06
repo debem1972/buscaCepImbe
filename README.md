@@ -74,16 +74,10 @@ projetoNovoCEP/
 │   ├── bairros-data.js                  # Base oficial dos 25 bairros e 733 logradouros
 │   └── app.js                           # Lógica do mapa, busca, acessibilidade, voz e PWA
 ├── icons/                               # Ícones PWA (32px, 180px, 192px e 512px)
-├── mapa_interativo_de_cep_imb_rs.html   # Versão monolítica original (backup)
-├── README.md                            # Documentação do projeto
-├── roadmapAppNovoCEPmapaInterativo.md   # Roadmap e status das fases do projeto
-└── projetoNovoCep/                      # Materiais de apoio e referências visuais
-    ├── Novos_CEPs_Imbe_Contaltec.pdf    # Tabela oficial de novos CEPs
-    ├── mapa-imbe.svg                    # SVG de referência cartográfica
-    ├── mapaBairrosOficial.jpeg          # Delimitação oficial dos bairros
-    ├── mapaImbe.jpeg                    # Mapa de referência
-    ├── Mapa Ilustrado de Imbé, RS.png   # Concepção artística do mapa
-    └── duolingoInterfaceEstiloBotoes.png# Guia de estilo de botões e UI
+├── docs/
+│   ├── Novos_CEPs_Imbe_Contaltec.pdf    # Tabela oficial de novos CEPs
+│   └── funcionamento_motor_de_busca.md  # Documentação técnica do motor de busca
+└── README.md                            # Documentação do projeto
 ```
 
 ---

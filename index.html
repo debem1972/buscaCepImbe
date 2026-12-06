@@ -4,6 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self';" />
   <title>Imbé - RS | Guia Interativo de CEP por Bairro</title>
   <meta name="description" content="Consulte os novos CEPs por logradouro e bairro de Imbé - RS no mapa interativo. Busque ruas, avenidas, faixas de numeração e bairros de Imbé com acessibilidade e busca por voz." />
   <meta name="robots" content="index, follow" />
@@ -77,7 +79,7 @@
         <span aria-hidden="true">⚠️</span> Aviso CEP
       </button>
       <a id="pdfOficialBtn" class="duo-pill-btn tabela-oficial-btn"
-        href="projetoNovoCep/Novos_CEPs_Imbe_Contaltec.pdf" target="_blank" rel="noopener noreferrer"
+        href="docs/Novos_CEPs_Imbe_Contaltec.pdf" target="_blank" rel="noopener noreferrer"
         download="Novos_CEPs_Imbe_Contaltec.pdf"
         aria-label="Baixar ou abrir documento oficial em PDF com os novos CEPs de Imbé (930 KB)"
         title="Baixar documento oficial em PDF (930 KB)">

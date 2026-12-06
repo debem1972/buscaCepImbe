@@ -1,4 +1,4 @@
-const CACHE_NAME = 'imbe-cep-v1';
+const CACHE_NAME = 'imbe-cep-v2';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -11,7 +11,7 @@ const ASSETS_TO_CACHE = [
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './projetoNovoCep/Novos_CEPs_Imbe_Contaltec.pdf'
+  './docs/Novos_CEPs_Imbe_Contaltec.pdf'
 ];
 
 self.addEventListener('install', (event) => {

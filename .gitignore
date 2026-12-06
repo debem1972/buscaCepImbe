@@ -13,3 +13,8 @@ desktop.ini
 # Arquivos temporários
 *.tmp
 *.log
+
+# Materiais de referência, planejamento e backup monolítico (apenas locais)
+projetoNovoCep/
+roadmapAppNovoCEPmapaInterativo.md
+mapa_interativo_de_cep_imb_rs.html
