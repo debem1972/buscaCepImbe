@@ -44,6 +44,7 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 - **Conforto visual:** Suporte a `@media (prefers-reduced-motion: reduce)` respeitando a preferência de movimento reduzido do sistema operacional.
 - **SEO Técnico:** Metadados (`description`, `robots`, Open Graph, Twitter Card), dados estruturados `JSON-LD` (`schema.org/WebApplication` e `Place` para Imbé/RS) e índice semântico de bairros e faixas de CEP para indexação em buscadores.
 - **Consulta ao Documento Original:** Botão **📄 PDF Oficial** no painel de ajuda (`?`) para download/abertura direta da tabela oficial em PDF (`Novos_CEPs_Imbe_Contaltec.pdf`).
+- **Transparência e LGPD:** Botão **🔒 Privacidade** no painel de ajuda (`?`) exibindo o card informativo (com suporte a leitura em voz alta e fechamento por `Esc`/clique fora) esclarecendo que não há coleta/armazenamento de dados, nem gravação de áudio pelo aplicativo.
 
 ### 📱 Arquitetura Modular, PWA e Modo Offline
 - Estruturado em **HTML5 + CSS3 + JavaScript puro** separados em módulos limpos, sem dependências externas ou bundlers.

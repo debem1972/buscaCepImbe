@@ -347,6 +347,17 @@ body {
   background: #fef9c3;
 }
 
+.duo-pill-btn.privacidade-btn {
+  background: #ecfdf5;
+  border-color: #10b981;
+  box-shadow: 0 4px 0 #059669, 0 8px 16px rgba(15, 23, 42, 0.2);
+  color: #065f46;
+}
+
+.duo-pill-btn.privacidade-btn:hover {
+  background: #d1fae5;
+}
+
 /* Card Popover de Transição do CEP */
 .transicao-card {
   position: absolute;
@@ -424,6 +435,48 @@ body {
 .transicao-body strong {
   color: #451a03;
   font-weight: 800;
+}
+
+.privacidade-card {
+  width: min(360px, 90vw);
+  background: #f0fdf4;
+  border-color: #10b981;
+  box-shadow: 0 6px 0 #059669, 0 20px 35px rgba(15, 23, 42, 0.35);
+}
+
+.privacidade-card .transicao-title {
+  color: #065f46;
+}
+
+.privacidade-card .transicao-close-btn {
+  color: #047857;
+}
+
+.privacidade-card .transicao-close-btn:hover {
+  background: #d1fae5;
+}
+
+.privacidade-card .transicao-body {
+  color: #064e3b;
+}
+
+.privacidade-card .transicao-body strong {
+  color: #022c22;
+}
+
+.privacidade-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.privacidade-list code {
+  font-size: 11px;
+  background: rgba(16, 185, 129, 0.14);
+  padding: 1px 4px;
+  border-radius: 4px;
 }
 
 .helper-hint {

@@ -38,6 +38,10 @@ const avisoTransicaoBtn = document.getElementById('avisoTransicaoBtn');
 const transicaoCard = document.getElementById('transicaoCard');
 const transicaoBody = document.getElementById('transicaoBody');
 const closeTransicaoBtn = document.getElementById('closeTransicaoBtn');
+const privacidadeBtn = document.getElementById('privacidadeBtn');
+const privacidadeCard = document.getElementById('privacidadeCard');
+const privacidadeBody = document.getElementById('privacidadeBody');
+const closePrivacidadeBtn = document.getElementById('closePrivacidadeBtn');
 const liveAnnouncer = document.getElementById('liveAnnouncer');
 const voiceSearchBtn = document.getElementById('voiceSearchBtn');
 const voiceMuteToggleBtn = document.getElementById('voiceMuteToggleBtn');
@@ -254,6 +258,11 @@ function fecharPainelAjuda(comBounce = true) {
   transicaoCard.classList.remove('visible');
   transicaoCard.setAttribute('aria-hidden', 'true');
   avisoTransicaoBtn.setAttribute('aria-expanded', 'false');
+  if (privacidadeCard && privacidadeBtn) {
+    privacidadeCard.classList.remove('visible');
+    privacidadeCard.setAttribute('aria-hidden', 'true');
+    privacidadeBtn.setAttribute('aria-expanded', 'false');
+  }
   topControls.classList.add('hidden');
   topControls.classList.remove('bounce-in');
 
@@ -274,14 +283,29 @@ function iniciarTimerAjuda(ms = 5000) {
   }, ms);
 }
 
-function agendarFechamentoAviso(ms = 6000) {
+function fecharCardInformativo(card, triggerBtn, retornarFoco = false) {
+  if (!card || !triggerBtn) return;
+  if (transicaoAutoCloseTimer) {
+    clearTimeout(transicaoAutoCloseTimer);
+    transicaoAutoCloseTimer = null;
+  }
+  pararFala();
+  card.classList.remove('visible');
+  card.setAttribute('aria-hidden', 'true');
+  triggerBtn.setAttribute('aria-expanded', 'false');
+  if (retornarFoco) triggerBtn.focus();
+  iniciarTimerAjuda(5000);
+}
+
+function agendarFechamentoCard(card, triggerBtn, ms = 6000) {
   if (transicaoAutoCloseTimer) clearTimeout(transicaoAutoCloseTimer);
   transicaoAutoCloseTimer = setTimeout(() => {
-    fecharAvisoTransicaoAuto();
+    fecharCardInformativo(card, triggerBtn, false);
   }, ms);
 }
 
-function abrirAvisoTransicao() {
+function abrirCardInformativo({ card, triggerBtn, closeBtn, bodyEl, titlePrefix, fallbackMs = 10000, maxVoiceMs = 20000, formatText = null }) {
+  if (!card || !triggerBtn || !closeBtn) return;
   if (helpInactivityTimer) {
     clearTimeout(helpInactivityTimer);
     helpInactivityTimer = null;
@@ -291,52 +315,71 @@ function abrirAvisoTransicao() {
     transicaoAutoCloseTimer = null;
   }
 
+  // Fecha o outro card informativo caso esteja aberto para evitar sobreposição
+  if (card !== transicaoCard && transicaoCard.classList.contains('visible')) {
+    transicaoCard.classList.remove('visible');
+    transicaoCard.setAttribute('aria-hidden', 'true');
+    avisoTransicaoBtn.setAttribute('aria-expanded', 'false');
+  }
+  if (card !== privacidadeCard && privacidadeCard && privacidadeBtn && privacidadeCard.classList.contains('visible')) {
+    privacidadeCard.classList.remove('visible');
+    privacidadeCard.setAttribute('aria-hidden', 'true');
+    privacidadeBtn.setAttribute('aria-expanded', 'false');
+  }
+
   isHelpOpen = true;
-  transicaoCard.classList.add('visible');
-  transicaoCard.setAttribute('aria-hidden', 'false');
-  avisoTransicaoBtn.setAttribute('aria-expanded', 'true');
-  setTimeout(() => closeTransicaoBtn.focus(), 60);
+  card.classList.add('visible');
+  card.setAttribute('aria-hidden', 'false');
+  triggerBtn.setAttribute('aria-expanded', 'true');
+  setTimeout(() => closeBtn.focus(), 60);
 
-  const textoAviso = transicaoBody
-    ? transicaoBody.textContent.replace(/\s+/g, ' ').trim().replace('95625-000', '95625, 000')
-    : '';
+  let texto = bodyEl ? bodyEl.textContent.replace(/\s+/g, ' ').trim() : '';
+  if (typeof formatText === 'function') texto = formatText(texto);
 
-  if (isVoiceOutputEnabled && 'speechSynthesis' in window && textoAviso) {
-    falarTexto(`Aviso de Transição. ${textoAviso}`, () => {
-      if (transicaoCard.classList.contains('visible')) {
-        agendarFechamentoAviso(3500);
+  if (isVoiceOutputEnabled && 'speechSynthesis' in window && texto) {
+    falarTexto(`${titlePrefix}. ${texto}`, () => {
+      if (card.classList.contains('visible')) {
+        agendarFechamentoCard(card, triggerBtn, 3500);
       }
     });
     // Segurança máxima caso o navegador não dispare onend da síntese
-    agendarFechamentoAviso(20000);
+    agendarFechamentoCard(card, triggerBtn, maxVoiceMs);
   } else {
-    agendarFechamentoAviso(10000);
+    agendarFechamentoCard(card, triggerBtn, fallbackMs);
   }
 }
 
-function fecharAvisoTransicaoAuto() {
-  if (transicaoAutoCloseTimer) {
-    clearTimeout(transicaoAutoCloseTimer);
-    transicaoAutoCloseTimer = null;
-  }
-  pararFala();
-  transicaoCard.classList.remove('visible');
-  transicaoCard.setAttribute('aria-hidden', 'true');
-  avisoTransicaoBtn.setAttribute('aria-expanded', 'false');
-  iniciarTimerAjuda(5000);
+function abrirAvisoTransicao() {
+  abrirCardInformativo({
+    card: transicaoCard,
+    triggerBtn: avisoTransicaoBtn,
+    closeBtn: closeTransicaoBtn,
+    bodyEl: transicaoBody,
+    titlePrefix: 'Aviso de Transição',
+    fallbackMs: 10000,
+    maxVoiceMs: 20000,
+    formatText: (t) => t.replace('95625-000', '95625, 000')
+  });
 }
 
 function fecharAvisoTransicaoManual() {
-  if (transicaoAutoCloseTimer) {
-    clearTimeout(transicaoAutoCloseTimer);
-    transicaoAutoCloseTimer = null;
-  }
-  pararFala();
-  transicaoCard.classList.remove('visible');
-  transicaoCard.setAttribute('aria-hidden', 'true');
-  avisoTransicaoBtn.setAttribute('aria-expanded', 'false');
-  avisoTransicaoBtn.focus();
-  iniciarTimerAjuda(5000);
+  fecharCardInformativo(transicaoCard, avisoTransicaoBtn, true);
+}
+
+function abrirPrivacidade() {
+  abrirCardInformativo({
+    card: privacidadeCard,
+    triggerBtn: privacidadeBtn,
+    closeBtn: closePrivacidadeBtn,
+    bodyEl: privacidadeBody,
+    titlePrefix: 'Privacidade e LGPD',
+    fallbackMs: 15000,
+    maxVoiceMs: 42000
+  });
+}
+
+function fecharPrivacidadeManual() {
+  fecharCardInformativo(privacidadeCard, privacidadeBtn, true);
 }
 
 function formatarDescricaoTrecho(bairroNome, rua) {
@@ -1189,6 +1232,22 @@ closeTransicaoBtn.addEventListener('click', (e) => {
 transicaoCard.addEventListener('click', (e) => {
   e.stopPropagation();
 });
+
+if (privacidadeBtn && privacidadeCard && closePrivacidadeBtn) {
+  privacidadeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    abrirPrivacidade();
+  });
+
+  closePrivacidadeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    fecharPrivacidadeManual();
+  });
+
+  privacidadeCard.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+}
 
 const pdfOficialBtn = document.getElementById('pdfOficialBtn');
 if (pdfOficialBtn) {

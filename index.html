@@ -85,6 +85,11 @@
         title="Baixar documento oficial em PDF (930 KB)">
         <span aria-hidden="true">📄</span> PDF Oficial
       </a>
+      <button id="privacidadeBtn" type="button" class="duo-pill-btn privacidade-btn"
+        aria-label="Abrir informações de privacidade e LGPD" aria-expanded="false" aria-controls="privacidadeCard"
+        title="Privacidade e LGPD">
+        <span aria-hidden="true">🔒</span> Privacidade
+      </button>
       <button id="voiceMuteToggleBtn" type="button" class="duo-pill-btn voice-toggle-btn hidden"
         aria-label="Desativar leitura por voz" aria-pressed="false" title="Ativar ou desativar leitura em voz alta">
         <span id="voiceMuteIcon" aria-hidden="true">🔊</span> <span id="voiceMuteText">Voz Ativa</span>
@@ -106,6 +111,27 @@
         será
         aceito
         até <strong>abril de 2027</strong>.
+      </div>
+    </div>
+
+    <!-- Card de Privacidade e LGPD -->
+    <div id="privacidadeCard" class="transicao-card privacidade-card" role="dialog" aria-modal="true" aria-hidden="true"
+      aria-label="Informações de Privacidade e LGPD" aria-describedby="privacidadeBody">
+      <div class="transicao-header">
+        <span class="transicao-title"><span aria-hidden="true">🔒</span> Privacidade e LGPD</span>
+        <button id="closePrivacidadeBtn" type="button" class="transicao-close-btn"
+          aria-label="Fechar informações de privacidade">✕</button>
+      </div>
+      <div id="privacidadeBody" class="transicao-body">
+        <ul class="privacidade-list">
+          <li><strong>Sem coleta de dados:</strong> este aplicativo não grava, coleta ou envia suas buscas ou dados
+            pessoais para servidores.</li>
+          <li><strong>Uso do microfone:</strong> sua voz não é gravada nem retida por este site; na busca por voz, o
+            áudio é processado apenas pelo próprio navegador ou dispositivo para transcrever em texto (permissão
+            revogável a qualquer momento).</li>
+          <li><strong>Preferência local:</strong> apenas a opção de voz ativa/muda fica salva no navegador
+            (<code>localStorage</code>).</li>
+        </ul>
       </div>
     </div>
 
