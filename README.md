@@ -12,6 +12,14 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 - Microanimações de ondas marítimas e elementos turísticos locais (Canal da Barra, Ponte Giuseppe Garibaldi, Lagoa Tramandaí).
 - Drawer lateral rápido como alternativa de seleção acessível para todos os 25 bairros.
 
+### 💡 Interface Limpa e Ajuda Sob Demanda (Efeito Bounce)
+- **Desobstrução do mapa**: Bairros superiores (como Imara e Santa Terezinha Norte) 100% visíveis em repouso, sem cards estáticos cobrindo o território.
+- **Botão circular de ajuda (`?`)**: Botão lúdico de 48px com relevo 3D, alinhado à vertical da Rosa dos Ventos.
+- **Painel temporizado com efeito *bounce***: Ao clicar em `?`, surgem suavemente com elasticidade o botão "⚠️ Aviso CEP" e a dica de operação (*"👆 Clique no seu bairro no mapa para buscar o novo CEP"*).
+- **Auto-recolhimento inteligente**: O painel de ajuda se fecha de forma autônoma após 5 segundos de inatividade ou ao clicar fora da área, restabelecendo o visual limpo do mapa.
+- **Card de transição dos novos CEPs**: Informa os prazos de vigência da mudança cadastral com fechamento automático em 6 segundos ou manual.
+- **Navegação rápida (Mapa Geral)**: Botão independente "🗺️ Mapa Geral" que surge com animação *bounce* ao selecionar qualquer bairro, garantindo retorno imediato à visão inicial com um clique.
+
 ### 🔍 Motor de Busca Inteligente por Endereço
 - **Tolerância a formatos reais de digitação:**
   - Extração inteligente de número residencial (`nº1051`, `n° 1051`, `n1051`, `1051`).
@@ -22,12 +30,27 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
   - Ruas extensas divididas por trechos numéricos e lados (par/ímpar) entregam o CEP exato conforme o número digitado.
   - Caso o número não seja informado para uma rua com múltiplos trechos, o app apresenta as faixas em cartões interativos para seleção com um clique.
 - **Sugestões em tempo real:** Lista dinâmica de logradouros filtrados conforme a digitação.
-- **Cópia com um clique:** Botão dedicado para copiar o código postal formatado diretamente para a área de transferência com feedback visual.
+- **Cópia com um clique:** Botão dedicado para copiar o código postal formatado diretamente para a área de transferência com feedback visual e anúncio para leitores de tela.
 
-### ⚡ Arquitetura Leve e 100% Offline
-- Implementado como **Single-File Application** (HTML5 + CSS3 + JavaScript puro).
-- Zero dependências externas, bundlers ou requisições de rede.
-- Funciona instantaneamente direto do arquivo local em qualquer navegador moderno (desktop e mobile).
+### ♿ Acessibilidade (WAI-ARIA), Busca por Voz e SEO
+- **Navegação completa por teclado:** Todos os **25 bairros** no mapa SVG, o botão de ajuda (`?`), os diálogos e a lista de sugestões são operáveis via `Tab`, `Enter`, `Space`, setas (`ArrowUp`/`ArrowDown`) e `Escape`, com foco visível de alto contraste (`:focus-visible`) e *skip link*.
+- **Suporte a leitores de tela:** Semântica HTML (`role="main"`, `<h1>` e índice de bairros acessível), `aria-label` descritivo por bairro/CEP, gerenciamento de foco nos diálogos, isolamento de elementos decorativos (`aria-hidden="true"`) e regiões `aria-live="polite"` para anunciar resultados e cópia de CEP.
+- **Busca por voz e leitura em voz alta (Web Speech API):**
+  - Botão de microfone (`SpeechRecognition` em `pt-BR`, exibido em navegadores compatíveis) com transição para ícone de orelha durante a escuta para ditar o nome da rua ou avenida.
+  - Botão **Ouvir** (`speechSynthesis` em `pt-BR`) nos cards de resultado, leitura sincronizada do Aviso CEP e botão global **Voz Ativa / Voz Muda** para silenciar a síntese de voz a qualquer momento.
+  - **Comportamento offline dos recursos de voz:**
+    - *Busca por voz (`SpeechRecognition`):* na maioria dos navegadores (como Chrome e Edge), o reconhecimento de fala processa o áudio na nuvem e **requer conexão com a internet** (salvo em aparelhos com pacote de ditado offline nativo configurado). Sem internet, a busca digitada continua funcionando normalmente.
+    - *Leitura em voz alta (`speechSynthesis`):* funciona offline **quando o sistema operacional/navegador possui uma voz `pt-BR` instalada localmente**; caso utilize vozes remotas em nuvem, dependerá de conexão.
+- **Conforto visual:** Suporte a `@media (prefers-reduced-motion: reduce)` respeitando a preferência de movimento reduzido do sistema operacional.
+- **SEO Técnico:** Metadados (`description`, `robots`, Open Graph, Twitter Card), dados estruturados `JSON-LD` (`schema.org/WebApplication` e `Place` para Imbé/RS) e índice semântico de bairros e faixas de CEP para indexação em buscadores.
+- **Consulta ao Documento Original:** Botão **📄 PDF Oficial** no painel de ajuda (`?`) para download/abertura direta da tabela oficial em PDF (`Novos_CEPs_Imbe_Contaltec.pdf`).
+- **Transparência e LGPD:** Botão **🔒 Privacidade** no painel de ajuda (`?`) exibindo o card informativo (com suporte a leitura em voz alta e fechamento por `Esc`/clique fora) esclarecendo que não há coleta/armazenamento de dados, nem gravação de áudio pelo aplicativo.
+
+### 📱 Arquitetura Modular, PWA e Modo Offline
+- Estruturado em **HTML5 + CSS3 + JavaScript puro** separados em módulos limpos, sem dependências externas ou bundlers.
+- **Progressive Web App (PWA):** Inclui `manifest.webmanifest`, ícones dedicados (`192x192`, `512x512`, `apple-touch-icon` e favicon) e Service Worker (`sw.js`) com cache offline de todos os recursos e do PDF oficial.
+- **O que funciona 100% offline:** após o primeiro carregamento ou instalação como PWA, o mapa interativo, a consulta dos 25 bairros e 733 logradouros por texto/número e o PDF oficial operam integralmente sem internet. Os recursos de voz da Web Speech API seguem as limitações de rede e de pacotes de voz locais do navegador/dispositivo.
+- Funciona tanto via servidor web/GitHub Pages (com instalação PWA) quanto diretamente pelo arquivo `index.html`.
 
 ---
 
@@ -43,16 +66,19 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 
 ```
 projetoNovoCEP/
-├── mapa_interativo_de_cep_imb_rs.html   # Aplicação completa (Single-File)
-├── README.md                            # Documentação do projeto
-├── roadmapAppNovoCEPmapaInterativo.md   # Roadmap e status das fases do projeto
-└── projetoNovoCep/                      # Materiais de apoio e referências visuais
-    ├── Novos_CEPs_Imbe_Contaltec.pdf    # Tabela oficial de novos CEPs
-    ├── mapa-imbe.svg                    # SVG de referência cartográfica
-    ├── mapaBairrosOficial.jpeg          # Delimitação oficial dos bairros
-    ├── mapaImbe.jpeg                    # Mapa de referência
-    ├── Mapa Ilustrado de Imbé, RS.png   # Concepção artística do mapa
-    └── duolingoInterfaceEstiloBotoes.png# Guia de estilo de botões e UI
+├── index.html                           # Aplicação principal (SEO, PWA, HTML e SVG)
+├── manifest.webmanifest                 # Manifesto PWA (ícones, tema e modo standalone)
+├── sw.js                                # Service Worker para cache e uso offline
+├── css/
+│   └── styles.css                       # Estilos da interface, mapa e acessibilidade
+├── js/
+│   ├── bairros-data.js                  # Base oficial dos 25 bairros e 733 logradouros
+│   └── app.js                           # Lógica do mapa, busca, acessibilidade, voz e PWA
+├── icons/                               # Ícones PWA (32px, 180px, 192px e 512px)
+├── docs/
+│   ├── Novos_CEPs_Imbe_Contaltec.pdf    # Tabela oficial de novos CEPs
+│   └── funcionamento_motor_de_busca.md  # Documentação técnica do motor de busca
+└── README.md                            # Documentação do projeto
 ```
 
 ---
@@ -60,8 +86,7 @@ projetoNovoCEP/
 ## 🚀 Como Executar
 
 1. Clone ou baixe este repositório.
-2. Dê um duplo clique no arquivo [`mapa_interativo_de_cep_imb_rs.html`](mapa_interativo_de_cep_imb_rs.html) para abri-lo diretamente em seu navegador (Google Chrome, Firefox, Safari, Edge ou navegador mobile).
-3. Não requer instalação, Node.js ou servidor web ativo.
+2. Abra [`index.html`](index.html) diretamente no navegador **ou** sirva a pasta via servidor HTTP/HTTPS (ex.: `python3 -m http.server 8000` ou **GitHub Pages**) para habilitar a instalação como **PWA** e o cache offline via Service Worker.
 
 ---
 
