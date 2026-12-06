@@ -38,13 +38,17 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 - **Busca por voz e leitura em voz alta (Web Speech API):**
   - Botão de microfone (`SpeechRecognition` em `pt-BR`, exibido em navegadores compatíveis) com transição para ícone de orelha durante a escuta para ditar o nome da rua ou avenida.
   - Botão **Ouvir** (`speechSynthesis` em `pt-BR`) nos cards de resultado, leitura sincronizada do Aviso CEP e botão global **Voz Ativa / Voz Muda** para silenciar a síntese de voz a qualquer momento.
+  - **Comportamento offline dos recursos de voz:**
+    - *Busca por voz (`SpeechRecognition`):* na maioria dos navegadores (como Chrome e Edge), o reconhecimento de fala processa o áudio na nuvem e **requer conexão com a internet** (salvo em aparelhos com pacote de ditado offline nativo configurado). Sem internet, a busca digitada continua funcionando normalmente.
+    - *Leitura em voz alta (`speechSynthesis`):* funciona offline **quando o sistema operacional/navegador possui uma voz `pt-BR` instalada localmente**; caso utilize vozes remotas em nuvem, dependerá de conexão.
 - **Conforto visual:** Suporte a `@media (prefers-reduced-motion: reduce)` respeitando a preferência de movimento reduzido do sistema operacional.
 - **SEO Técnico:** Metadados (`description`, `robots`, Open Graph, Twitter Card), dados estruturados `JSON-LD` (`schema.org/WebApplication` e `Place` para Imbé/RS) e índice semântico de bairros e faixas de CEP para indexação em buscadores.
 - **Consulta ao Documento Original:** Botão **📄 PDF Oficial** no painel de ajuda (`?`) para download/abertura direta da tabela oficial em PDF (`Novos_CEPs_Imbe_Contaltec.pdf`).
 
-### 📱 Arquitetura Modular, PWA e 100% Offline
+### 📱 Arquitetura Modular, PWA e Modo Offline
 - Estruturado em **HTML5 + CSS3 + JavaScript puro** separados em módulos limpos, sem dependências externas ou bundlers.
 - **Progressive Web App (PWA):** Inclui `manifest.webmanifest`, ícones dedicados (`192x192`, `512x512`, `apple-touch-icon` e favicon) e Service Worker (`sw.js`) com cache offline de todos os recursos e do PDF oficial.
+- **O que funciona 100% offline:** após o primeiro carregamento ou instalação como PWA, o mapa interativo, a consulta dos 25 bairros e 733 logradouros por texto/número e o PDF oficial operam integralmente sem internet. Os recursos de voz da Web Speech API seguem as limitações de rede e de pacotes de voz locais do navegador/dispositivo.
 - Funciona tanto via servidor web/GitHub Pages (com instalação PWA) quanto diretamente pelo arquivo `index.html`.
 
 ---
