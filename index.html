@@ -7,16 +7,19 @@
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self';" />
   <title>Imbé - RS | Guia Interativo de CEP por Bairro</title>
-  <meta name="description" content="Consulte os novos CEPs por logradouro e bairro de Imbé - RS no mapa interativo. Busque ruas, avenidas, faixas de numeração e bairros de Imbé com acessibilidade e busca por voz." />
+  <meta name="description"
+    content="Consulte os novos CEPs por logradouro e bairro de Imbé - RS no mapa interativo. Busque ruas, avenidas, faixas de numeração e bairros de Imbé com acessibilidade e busca por voz." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0ea5e9" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="pt_BR" />
   <meta property="og:title" content="Imbé - RS | Guia Interativo de CEP por Bairro" />
-  <meta property="og:description" content="Mapa interativo oficial para consulta de novos CEPs por bairro e logradouro em Imbé - RS, com busca por voz e suporte a leitores de tela." />
+  <meta property="og:description"
+    content="Mapa interativo oficial para consulta de novos CEPs por bairro e logradouro em Imbé - RS, com busca por voz e suporte a leitores de tela." />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Imbé - RS | Guia Interativo de CEP por Bairro" />
-  <meta name="twitter:description" content="Consulte os novos CEPs por bairro e logradouro em Imbé - RS de forma interativa e acessível." />
+  <meta name="twitter:description"
+    content="Consulte os novos CEPs por bairro e logradouro em Imbé - RS de forma interativa e acessível." />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -38,7 +41,7 @@
       }
     }
   </script>
-    <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CEP Imbé" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -78,9 +81,8 @@
         title="Aviso sobre a transição do CEP">
         <span aria-hidden="true">⚠️</span> Aviso CEP
       </button>
-      <a id="pdfOficialBtn" class="duo-pill-btn tabela-oficial-btn"
-        href="docs/Novos_CEPs_Imbe_Contaltec.pdf" target="_blank" rel="noopener noreferrer"
-        download="Novos_CEPs_Imbe_Contaltec.pdf"
+      <a id="pdfOficialBtn" class="duo-pill-btn tabela-oficial-btn" href="docs/Novos_CEPs_Imbe_Contaltec.pdf"
+        target="_blank" rel="noopener noreferrer" download="Novos_CEPs_Imbe_Contaltec.pdf"
         aria-label="Baixar ou abrir documento oficial em PDF com os novos CEPs de Imbé (930 KB)"
         title="Baixar documento oficial em PDF (930 KB)">
         <span aria-hidden="true">📄</span> PDF Oficial
@@ -137,9 +139,11 @@
 
     <!-- SVG Ilustrado Completo de Imbé - RS (ViewBox 640 x 980) -->
     <svg id="imbe-svg" viewBox="0 0 640 980" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"
-      role="img" aria-label="Mapa interativo dos 25 bairros e localidades de Imbé - RS para consulta de CEP" tabindex="-1">
+      role="img" aria-label="Mapa interativo dos 25 bairros e localidades de Imbé - RS para consulta de CEP"
+      tabindex="-1">
       <title>Mapa Interativo de CEP de Imbé - RS</title>
-      <desc>Selecione um dos 25 bairros no mapa para consultar o CEP por rua ou avenida em Imbé, Rio Grande do Sul.</desc>
+      <desc>Selecione um dos 25 bairros no mapa para consultar o CEP por rua ou avenida em Imbé, Rio Grande do Sul.
+      </desc>
       <defs>
         <!-- Gradiente Oceano Atlântico vibrante -->
         <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -458,19 +462,19 @@
 
       <form id="cepSearchForm" class="duo-search-box" autocomplete="off" role="search">
         <input id="streetInput" type="text" class="duo-search-input" placeholder="Digite seu endereço aqui..."
-          aria-label="Digite o nome da rua ou avenida" role="combobox" aria-autocomplete="list"
-          aria-expanded="false" aria-controls="suggestionsList" />
+          aria-label="Digite o nome da rua ou avenida" role="combobox" aria-autocomplete="list" aria-expanded="false"
+          aria-controls="suggestionsList" />
         <button id="voiceSearchBtn" type="button" class="duo-btn-mic hidden" title="Falar endereço"
           aria-label="Buscar endereço por voz" aria-pressed="false">
-          <svg id="micIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="micIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
             <line x1="12" y1="19" x2="12" y2="23"></line>
             <line x1="8" y1="23" x2="16" y2="23"></line>
           </svg>
-          <svg id="earIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="earIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"></path>
             <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"></path>
           </svg>
@@ -508,7 +512,8 @@
             </svg>
             <span id="copyBtnText">Copiar</span>
           </button>
-          <button id="speakCepBtn" type="button" class="duo-btn-speak hidden" aria-label="Ouvir CEP encontrado em voz alta">
+          <button id="speakCepBtn" type="button" class="duo-btn-speak hidden"
+            aria-label="Ouvir CEP encontrado em voz alta">
             <span aria-hidden="true">🔊</span> Ouvir
           </button>
         </div>
@@ -536,7 +541,8 @@
               </svg>
               <span id="copyCrossBtnText">Copiar</span>
             </button>
-            <button id="speakCrossCepBtn" type="button" class="duo-btn-speak hidden" aria-label="Ouvir CEP do bairro correto em voz alta">
+            <button id="speakCrossCepBtn" type="button" class="duo-btn-speak hidden"
+              aria-label="Ouvir CEP do bairro correto em voz alta">
               <span aria-hidden="true">🔊</span> Ouvir
             </button>
           </div>
@@ -560,9 +566,10 @@
       </div>
     </div>
 
-    <section id="seoBairrosDirectory" class="sr-only" aria-label="Índice de bairros e faixas de CEP de Imbé - RS"></section>
+    <section id="seoBairrosDirectory" class="sr-only" aria-label="Índice de bairros e faixas de CEP de Imbé - RS">
+    </section>
   </div>
 
   <script src="./js/bairros-data.js"></script>
   <script src="./js/app.js"></script>
-</body>>
+</body>
