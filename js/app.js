@@ -1308,11 +1308,11 @@ if (copyEmailBtn && copyEmailText) {
       document.body.removeChild(tempInput);
     }
     copyEmailBtn.classList.add('copied');
-    copyEmailText.textContent = 'Copiado!';
+    copyEmailText.textContent = 'E-mail copiado!';
     anunciarLeitorTela('E-mail danielbemficadev@gmail.com copiado para a área de transferência.');
     setTimeout(() => {
       copyEmailBtn.classList.remove('copied');
-      copyEmailText.textContent = 'Copiar';
+      copyEmailText.textContent = email;
     }, 2000);
   });
 }

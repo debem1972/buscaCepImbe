@@ -1,4 +1,4 @@
-const CACHE_NAME = 'imbe-cep-v3';
+const CACHE_NAME = 'imbe-cep-v4';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -12,6 +12,9 @@ const ASSETS_TO_CACHE = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/minhaLogo.jpeg',
+  './icons/at-solid-full.svg',
+  './icons/github-brands-solid-full.svg',
+  './icons/linkedin-brands-solid-full.svg',
   './docs/Novos_CEPs_Imbe_Contaltec.pdf'
 ];
 
