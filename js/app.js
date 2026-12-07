@@ -1312,7 +1312,7 @@ if (copyEmailBtn && copyEmailText) {
     }
     copyEmailBtn.classList.add('copied');
     copyEmailText.textContent = 'E-mail copiado!';
-    anunciarLeitorTela('E-mail danielbemficadev@gmail.com copiado para a área de transferência.');
+    announce('E-mail danielbemficadev@gmail.com copiado para a área de transferência.');
     setTimeout(() => {
       copyEmailBtn.classList.remove('copied');
       copyEmailText.textContent = email;
@@ -1366,7 +1366,7 @@ function iniciarTooltipBoasVindas() {
   requestAnimationFrame(() => {
     onboardingTooltip.classList.add('is-visible');
   });
-  anunciarLeitorTela('Pesquise seu CEP clicando sobre seu bairro!');
+  announce('Pesquise seu CEP clicando sobre seu bairro!');
   onboardingTimer = setTimeout(fecharTooltipBoasVindas, 8000);
 }
 
