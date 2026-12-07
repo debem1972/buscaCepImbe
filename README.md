@@ -1,4 +1,5 @@
-# Imbé - RS | Guia Interativo de Novos CEPs por Bairro
+
+# Busca CEP Imbé | Guia Interativo de CEP por Bairro
 
 Aplicação web leve, interativa e offline para localização rápida dos **novos CEPs de Imbé - RS**, com mapa ilustrado em SVG 3D e motor de busca por endereço com suporte a faixas numéricas e paridade.
 
@@ -45,6 +46,7 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 - **SEO Técnico:** Metadados (`description`, `robots`, Open Graph, Twitter Card), dados estruturados `JSON-LD` (`schema.org/WebApplication` e `Place` para Imbé/RS) e índice semântico de bairros e faixas de CEP para indexação em buscadores.
 - **Consulta ao Documento Original:** Botão **📄 PDF Oficial** no painel de ajuda (`?`) para download/abertura direta da tabela oficial em PDF (`Novos_CEPs_Imbe_Contaltec.pdf`).
 - **Transparência e LGPD:** Botão **🔒 Privacidade** no painel de ajuda (`?`) exibindo o card informativo (com suporte a leitura em voz alta e fechamento por `Esc`/clique fora) esclarecendo que não há coleta/armazenamento de dados, nem gravação de áudio pelo aplicativo.
+- **Sobre o Autor e Contato:** Botão **👤 Sobre mim** no painel de ajuda (`?`) apresentando a motivação do projeto e canais diretos de feedback (e-mail com cópia em um clique, GitHub e LinkedIn).
 
 ### 📱 Arquitetura Modular, PWA e Modo Offline
 - Estruturado em **HTML5 + CSS3 + JavaScript puro** separados em módulos limpos, sem dependências externas ou bundlers.
@@ -95,3 +97,16 @@ projetoNovoCEP/
 - **`main`**: Código de produção / estável.
 - **`develop`**: Linha de integração ativa.
 - **`feature/*`**, **`fix/*`**, **`docs/*`**: Branches de trabalho de curta duração, integradas no `develop` via merge com `--no-ff`.
+
+---
+
+## 👨‍💻 Autor e Contato
+
+Desenvolvido por **Daniel Lopes Bemfica**, graduando em **Análise e Desenvolvimento de Sistemas (UNIASSELVI)** e desenvolvedor Web Fullstack em formação.
+
+Este projeto nasceu com o propósito cívico de ajudar os moradores e comerciantes de **Imbé - RS** a encontrarem seus novos CEPs de forma rápida, acessível e gratuita durante o período de transição cadastral.
+
+- **E-mail profissional:** [danielbemficadev@gmail.com](mailto:danielbemficadev@gmail.com)
+- **GitHub:** [github.com/debem1972](https://github.com/debem1972)
+- **LinkedIn:** [linkedin.com/in/daniellopesbemfica](https://www.linkedin.com/in/daniellopesbemfica/)
+- **Sugestões ou correções de logradouros:** abra uma [Issue](https://github.com/debem1972/buscaCepImbe/issues) ou envie um e-mail.

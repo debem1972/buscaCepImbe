@@ -42,6 +42,12 @@ const privacidadeBtn = document.getElementById('privacidadeBtn');
 const privacidadeCard = document.getElementById('privacidadeCard');
 const privacidadeBody = document.getElementById('privacidadeBody');
 const closePrivacidadeBtn = document.getElementById('closePrivacidadeBtn');
+const sobreBtn = document.getElementById('sobreBtn');
+const sobreCard = document.getElementById('sobreCard');
+const sobreBody = document.getElementById('sobreBody');
+const closeSobreBtn = document.getElementById('closeSobreBtn');
+const copyEmailBtn = document.getElementById('copyEmailBtn');
+const copyEmailText = document.getElementById('copyEmailText');
 const liveAnnouncer = document.getElementById('liveAnnouncer');
 const voiceSearchBtn = document.getElementById('voiceSearchBtn');
 const voiceMuteToggleBtn = document.getElementById('voiceMuteToggleBtn');
@@ -255,14 +261,13 @@ function fecharPainelAjuda(comBounce = true) {
   pararFala();
   helpToggleBtn.setAttribute('aria-expanded', 'false');
 
-  transicaoCard.classList.remove('visible');
-  transicaoCard.setAttribute('aria-hidden', 'true');
-  avisoTransicaoBtn.setAttribute('aria-expanded', 'false');
-  if (privacidadeCard && privacidadeBtn) {
-    privacidadeCard.classList.remove('visible');
-    privacidadeCard.setAttribute('aria-hidden', 'true');
-    privacidadeBtn.setAttribute('aria-expanded', 'false');
-  }
+  getInfoCards().forEach(({ card, triggerBtn }) => {
+    if (card && triggerBtn) {
+      card.classList.remove('visible');
+      card.setAttribute('aria-hidden', 'true');
+      triggerBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
   topControls.classList.add('hidden');
   topControls.classList.remove('bounce-in');
 
@@ -304,6 +309,14 @@ function agendarFechamentoCard(card, triggerBtn, ms = 6000) {
   }, ms);
 }
 
+function getInfoCards() {
+  return [
+    { card: transicaoCard, triggerBtn: avisoTransicaoBtn },
+    { card: privacidadeCard, triggerBtn: privacidadeBtn },
+    { card: sobreCard, triggerBtn: sobreBtn }
+  ];
+}
+
 function abrirCardInformativo({ card, triggerBtn, closeBtn, bodyEl, titlePrefix, fallbackMs = 10000, maxVoiceMs = 20000, formatText = null }) {
   if (!card || !triggerBtn || !closeBtn) return;
   if (helpInactivityTimer) {
@@ -315,17 +328,14 @@ function abrirCardInformativo({ card, triggerBtn, closeBtn, bodyEl, titlePrefix,
     transicaoAutoCloseTimer = null;
   }
 
-  // Fecha o outro card informativo caso esteja aberto para evitar sobreposição
-  if (card !== transicaoCard && transicaoCard.classList.contains('visible')) {
-    transicaoCard.classList.remove('visible');
-    transicaoCard.setAttribute('aria-hidden', 'true');
-    avisoTransicaoBtn.setAttribute('aria-expanded', 'false');
-  }
-  if (card !== privacidadeCard && privacidadeCard && privacidadeBtn && privacidadeCard.classList.contains('visible')) {
-    privacidadeCard.classList.remove('visible');
-    privacidadeCard.setAttribute('aria-hidden', 'true');
-    privacidadeBtn.setAttribute('aria-expanded', 'false');
-  }
+  // Fecha os outros cards informativos caso estejam abertos para evitar sobreposição
+  getInfoCards().forEach(({ card: otherCard, triggerBtn: otherBtn }) => {
+    if (otherCard && otherBtn && otherCard !== card && otherCard.classList.contains('visible')) {
+      otherCard.classList.remove('visible');
+      otherCard.setAttribute('aria-hidden', 'true');
+      otherBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
 
   isHelpOpen = true;
   card.classList.add('visible');
@@ -380,6 +390,23 @@ function abrirPrivacidade() {
 
 function fecharPrivacidadeManual() {
   fecharCardInformativo(privacidadeCard, privacidadeBtn, true);
+}
+
+function abrirSobre() {
+  abrirCardInformativo({
+    card: sobreCard,
+    triggerBtn: sobreBtn,
+    closeBtn: closeSobreBtn,
+    bodyEl: sobreBody,
+    titlePrefix: 'Sobre o autor e contato',
+    fallbackMs: 25000,
+    maxVoiceMs: 45000,
+    formatText: (t) => t.replace('danielbemficadev@gmail.com', 'danielbemficadev arroba gmail ponto com')
+  });
+}
+
+function fecharSobreManual() {
+  fecharCardInformativo(sobreCard, sobreBtn, true);
 }
 
 function formatarDescricaoTrecho(bairroNome, rua) {
@@ -1246,6 +1273,47 @@ if (privacidadeBtn && privacidadeCard && closePrivacidadeBtn) {
 
   privacidadeCard.addEventListener('click', (e) => {
     e.stopPropagation();
+  });
+}
+
+if (sobreBtn && sobreCard && closeSobreBtn) {
+  sobreBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    abrirSobre();
+  });
+
+  closeSobreBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    fecharSobreManual();
+  });
+
+  sobreCard.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (transicaoAutoCloseTimer) agendarFechamentoCard(sobreCard, sobreBtn, 25000);
+  });
+}
+
+if (copyEmailBtn && copyEmailText) {
+  copyEmailBtn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const email = 'danielbemficadev@gmail.com';
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      const tempInput = document.createElement('input');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+    }
+    copyEmailBtn.classList.add('copied');
+    copyEmailText.textContent = 'E-mail copiado!';
+    anunciarLeitorTela('E-mail danielbemficadev@gmail.com copiado para a área de transferência.');
+    setTimeout(() => {
+      copyEmailBtn.classList.remove('copied');
+      copyEmailText.textContent = email;
+    }, 2000);
   });
 }
 

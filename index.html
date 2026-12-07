@@ -6,26 +6,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self';" />
-  <title>Imbé - RS | Guia Interativo de CEP por Bairro</title>
-  <meta name="description" content="Consulte os novos CEPs por logradouro e bairro de Imbé - RS no mapa interativo. Busque ruas, avenidas, faixas de numeração e bairros de Imbé com acessibilidade e busca por voz." />
+  <title>Busca CEP Imbé | Guia interativo de CEP por Bairro</title>
+  <meta name="description"
+    content="Consulte os novos CEPs por logradouro e bairro de Imbé - RS no mapa interativo. Busque ruas, avenidas, faixas de numeração e bairros de Imbé com acessibilidade e busca por voz." />
+  <meta name="author" content="Daniel Lopes Bemfica" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0ea5e9" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="pt_BR" />
-  <meta property="og:title" content="Imbé - RS | Guia Interativo de CEP por Bairro" />
-  <meta property="og:description" content="Mapa interativo oficial para consulta de novos CEPs por bairro e logradouro em Imbé - RS, com busca por voz e suporte a leitores de tela." />
+  <meta property="og:title" content="Busca CEP Imbé | Guia interativo de CEP por Bairro" />
+  <meta property="og:description"
+    content="Mapa interativo oficial para consulta de novos CEPs por bairro e logradouro em Imbé - RS, com busca por voz e suporte a leitores de tela." />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Imbé - RS | Guia Interativo de CEP por Bairro" />
-  <meta name="twitter:description" content="Consulte os novos CEPs por bairro e logradouro em Imbé - RS de forma interativa e acessível." />
+  <meta name="twitter:title" content="Busca CEP Imbé | Guia interativo de CEP por Bairro" />
+  <meta name="twitter:description"
+    content="Consulte os novos CEPs por bairro e logradouro em Imbé - RS de forma interativa e acessível." />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "Imbé - RS | Guia Interativo de CEP por Bairro",
+      "name": "Busca CEP Imbé | Guia interativo de CEP por Bairro",
       "description": "Aplicação web interativa para consulta dos novos CEPs por bairro e logradouro no município de Imbé, Rio Grande do Sul.",
       "applicationCategory": "UtilityApplication",
       "operatingSystem": "All",
       "inLanguage": "pt-BR",
+      "author": {
+        "@type": "Person",
+        "name": "Daniel Lopes Bemfica",
+        "url": "https://github.com/debem1972",
+        "sameAs": [
+          "https://github.com/debem1972",
+          "https://www.linkedin.com/in/daniellopesbemfica/"
+        ]
+      },
       "about": {
         "@type": "Place",
         "name": "Imbé",
@@ -38,7 +51,7 @@
       }
     }
   </script>
-    <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CEP Imbé" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -78,9 +91,8 @@
         title="Aviso sobre a transição do CEP">
         <span aria-hidden="true">⚠️</span> Aviso CEP
       </button>
-      <a id="pdfOficialBtn" class="duo-pill-btn tabela-oficial-btn"
-        href="docs/Novos_CEPs_Imbe_Contaltec.pdf" target="_blank" rel="noopener noreferrer"
-        download="Novos_CEPs_Imbe_Contaltec.pdf"
+      <a id="pdfOficialBtn" class="duo-pill-btn tabela-oficial-btn" href="docs/Novos_CEPs_Imbe_Contaltec.pdf"
+        target="_blank" rel="noopener noreferrer" download="Novos_CEPs_Imbe_Contaltec.pdf"
         aria-label="Baixar ou abrir documento oficial em PDF com os novos CEPs de Imbé (930 KB)"
         title="Baixar documento oficial em PDF (930 KB)">
         <span aria-hidden="true">📄</span> PDF Oficial
@@ -89,6 +101,11 @@
         aria-label="Abrir informações de privacidade e LGPD" aria-expanded="false" aria-controls="privacidadeCard"
         title="Privacidade e LGPD">
         <span aria-hidden="true">🔒</span> Privacidade
+      </button>
+      <button id="sobreBtn" type="button" class="duo-pill-btn sobre-btn"
+        aria-label="Abrir informações sobre o autor e canais de contato" aria-expanded="false" aria-controls="sobreCard"
+        title="Sobre mim e canais de feedback">
+        <span aria-hidden="true">👤</span> Sobre mim
       </button>
       <button id="voiceMuteToggleBtn" type="button" class="duo-pill-btn voice-toggle-btn hidden"
         aria-label="Desativar leitura por voz" aria-pressed="false" title="Ativar ou desativar leitura em voz alta">
@@ -135,11 +152,60 @@
       </div>
     </div>
 
+    <!-- Card Sobre o Autor e Contato -->
+    <div id="sobreCard" class="transicao-card sobre-card" role="dialog" aria-modal="true" aria-hidden="true"
+      aria-label="Sobre o autor e canais de contato" aria-describedby="sobreBody">
+      <div class="transicao-header">
+        <span class="transicao-title"><span aria-hidden="true">👤</span> Sobre mim</span>
+        <button id="closeSobreBtn" type="button" class="transicao-close-btn"
+          aria-label="Fechar informações sobre o autor">✕</button>
+      </div>
+      <div id="sobreBody" class="transicao-body">
+        <div class="sobre-author">
+          <img src="./icons/minhaLogo.jpeg" alt="Logo de Daniel Bemfica" class="sobre-logo" width="48" height="48" />
+          <div class="sobre-author-info">
+            <strong>Daniel Lopes Bemfica</strong>
+            <span>Desenvolvedor Web Fullstack em formação · ADS (UNIASSELVI)</span>
+          </div>
+        </div>
+        <p class="sobre-msg">
+          Criei esta ferramenta gratuita para ajudar moradores, comerciantes e visitantes de <strong>Imbé - RS</strong>
+          a encontrarem
+          o novo CEP do seu endereço de forma rápida e intuitiva. Sugestões, melhorias ou correções são muito
+          bem-vindas!
+        </p>
+        <div class="sobre-actions">
+          <div class="sobre-email-row">
+            <a class="sobre-link-btn sobre-email-link" href="mailto:danielbemficadev@gmail.com"
+              title="Enviar e-mail para danielbemficadev@gmail.com">
+              <span aria-hidden="true">✉️</span> danielbemficadev@gmail.com
+            </a>
+            <button id="copyEmailBtn" type="button" class="sobre-copy-btn"
+              aria-label="Copiar e-mail profissional danielbemficadev@gmail.com" title="Copiar e-mail">
+              <span id="copyEmailText">Copiar</span>
+            </button>
+          </div>
+          <div class="sobre-social-row">
+            <a class="sobre-link-btn" href="https://github.com/debem1972" target="_blank" rel="noopener noreferrer"
+              aria-label="Abrir perfil no GitHub (nova aba)">
+              <span aria-hidden="true">💻</span> GitHub
+            </a>
+            <a class="sobre-link-btn" href="https://www.linkedin.com/in/daniellopesbemfica/" target="_blank"
+              rel="noopener noreferrer" aria-label="Abrir perfil no LinkedIn (nova aba)">
+              <span aria-hidden="true">🔗</span> LinkedIn
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- SVG Ilustrado Completo de Imbé - RS (ViewBox 640 x 980) -->
     <svg id="imbe-svg" viewBox="0 0 640 980" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"
-      role="img" aria-label="Mapa interativo dos 25 bairros e localidades de Imbé - RS para consulta de CEP" tabindex="-1">
+      role="img" aria-label="Mapa interativo dos 25 bairros e localidades de Imbé - RS para consulta de CEP"
+      tabindex="-1">
       <title>Mapa Interativo de CEP de Imbé - RS</title>
-      <desc>Selecione um dos 25 bairros no mapa para consultar o CEP por rua ou avenida em Imbé, Rio Grande do Sul.</desc>
+      <desc>Selecione um dos 25 bairros no mapa para consultar o CEP por rua ou avenida em Imbé, Rio Grande do Sul.
+      </desc>
       <defs>
         <!-- Gradiente Oceano Atlântico vibrante -->
         <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -458,19 +524,19 @@
 
       <form id="cepSearchForm" class="duo-search-box" autocomplete="off" role="search">
         <input id="streetInput" type="text" class="duo-search-input" placeholder="Digite seu endereço aqui..."
-          aria-label="Digite o nome da rua ou avenida" role="combobox" aria-autocomplete="list"
-          aria-expanded="false" aria-controls="suggestionsList" />
+          aria-label="Digite o nome da rua ou avenida" role="combobox" aria-autocomplete="list" aria-expanded="false"
+          aria-controls="suggestionsList" />
         <button id="voiceSearchBtn" type="button" class="duo-btn-mic hidden" title="Falar endereço"
           aria-label="Buscar endereço por voz" aria-pressed="false">
-          <svg id="micIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="micIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
             <line x1="12" y1="19" x2="12" y2="23"></line>
             <line x1="8" y1="23" x2="16" y2="23"></line>
           </svg>
-          <svg id="earIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="earIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"></path>
             <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"></path>
           </svg>
@@ -508,7 +574,8 @@
             </svg>
             <span id="copyBtnText">Copiar</span>
           </button>
-          <button id="speakCepBtn" type="button" class="duo-btn-speak hidden" aria-label="Ouvir CEP encontrado em voz alta">
+          <button id="speakCepBtn" type="button" class="duo-btn-speak hidden"
+            aria-label="Ouvir CEP encontrado em voz alta">
             <span aria-hidden="true">🔊</span> Ouvir
           </button>
         </div>
@@ -536,7 +603,8 @@
               </svg>
               <span id="copyCrossBtnText">Copiar</span>
             </button>
-            <button id="speakCrossCepBtn" type="button" class="duo-btn-speak hidden" aria-label="Ouvir CEP do bairro correto em voz alta">
+            <button id="speakCrossCepBtn" type="button" class="duo-btn-speak hidden"
+              aria-label="Ouvir CEP do bairro correto em voz alta">
               <span aria-hidden="true">🔊</span> Ouvir
             </button>
           </div>
@@ -560,9 +628,10 @@
       </div>
     </div>
 
-    <section id="seoBairrosDirectory" class="sr-only" aria-label="Índice de bairros e faixas de CEP de Imbé - RS"></section>
+    <section id="seoBairrosDirectory" class="sr-only" aria-label="Índice de bairros e faixas de CEP de Imbé - RS">
+    </section>
   </div>
 
   <script src="./js/bairros-data.js"></script>
   <script src="./js/app.js"></script>
-</body>>
+</body>
