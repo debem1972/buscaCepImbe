@@ -3,6 +3,8 @@ const bairrosLayer = document.getElementById('bairros-layer');
 const mapTooltip = document.getElementById('mapTooltip');
 const tooltipDot = document.getElementById('tooltipDot');
 const tooltipTitle = document.getElementById('tooltipTitle');
+const onboardingTooltip = document.getElementById('onboardingTooltip');
+const closeOnboardingBtn = document.getElementById('closeOnboardingBtn');
 const searchOverlay = document.getElementById('searchOverlay');
 const selectedBairroBadge = document.getElementById('selectedBairroBadge');
 const selectedBairroDot = document.getElementById('selectedBairroDot');
@@ -593,6 +595,7 @@ function selectBairro(bairro) {
   hideTooltip();
   fecharPainelAjuda(false);
   lastFocusedBeforeSearch = document.activeElement;
+  fecharTooltipBoasVindas();
   helpToggleBtn.classList.add('hidden');
   helpToggleBtn.classList.remove('bounce-in');
   selectedBairro = bairro;
@@ -1337,10 +1340,43 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+let onboardingTimer = null;
+
+function fecharTooltipBoasVindas() {
+  if (!onboardingTooltip) return;
+  if (onboardingTimer) {
+    clearTimeout(onboardingTimer);
+    onboardingTimer = null;
+  }
+  if (onboardingTooltip.classList.contains('hidden')) return;
+
+  onboardingTooltip.classList.remove('is-visible');
+  onboardingTooltip.classList.add('is-hiding');
+  onboardingTooltip.setAttribute('aria-hidden', 'true');
+  setTimeout(() => {
+    onboardingTooltip.classList.add('hidden');
+    onboardingTooltip.classList.remove('is-hiding');
+  }, 300);
+}
+
+function iniciarTooltipBoasVindas() {
+  if (!onboardingTooltip) return;
+  onboardingTooltip.classList.remove('hidden', 'is-hiding');
+  onboardingTooltip.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => {
+    onboardingTooltip.classList.add('is-visible');
+  });
+  anunciarLeitorTela('Pesquise seu CEP clicando sobre seu bairro!');
+  onboardingTimer = setTimeout(fecharTooltipBoasVindas, 8000);
+}
+
+if (closeOnboardingBtn) {
+  closeOnboardingBtn.addEventListener('click', fecharTooltipBoasVindas);
+}
+
 function ajustarViewBoxMobile() {
   const svg = document.getElementById('imbe-svg');
   const vp = document.getElementById('mapViewport');
-  const badge = document.getElementById('pesquiseCepBadge');
   const rosa = document.getElementById('rosaDosVentos');
   const helpBtn = document.getElementById('helpToggleBtn');
   const officialBadge = document.getElementById('imbeOfficialBadge');
@@ -1352,7 +1388,6 @@ function ajustarViewBoxMobile() {
       const viewH = Math.max(980, 640 * (rect.height / rect.width));
       const yMin = -(viewH - 980) / 2;
       svg.setAttribute('viewBox', `0 ${yMin.toFixed(2)} 640 ${viewH.toFixed(2)}`);
-      if (badge) badge.setAttribute('transform', `translate(16, ${(14 + yMin).toFixed(2)})`);
       if (rosa) rosa.setAttribute('transform', `translate(592, ${(46 + yMin).toFixed(2)})`);
       if (helpBtn) helpBtn.setAttribute('transform', `translate(592, ${(106 + yMin).toFixed(2)})`);
       if (officialBadge) officialBadge.setAttribute('transform', `translate(440, ${(900 - yMin).toFixed(2)})`);
@@ -1360,7 +1395,6 @@ function ajustarViewBoxMobile() {
     }
   }
   svg.setAttribute('viewBox', '0 0 640 980');
-  if (badge) badge.setAttribute('transform', 'translate(16, 14)');
   if (rosa) rosa.setAttribute('transform', 'translate(592, 46)');
   if (helpBtn) helpBtn.setAttribute('transform', 'translate(592, 106)');
   if (officialBadge) officialBadge.setAttribute('transform', 'translate(440, 900)');
@@ -1371,6 +1405,7 @@ window.addEventListener('orientationchange', ajustarViewBoxMobile);
 ajustarViewBoxMobile();
 initMap();
 initVoiceFeatures();
+iniciarTooltipBoasVindas();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
