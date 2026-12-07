@@ -1,6 +1,15 @@
-# Imbé - RS | Guia Interativo de Novos CEPs por Bairro
+
+# Busca CEP Imbé  | Guia Interativo de Novos CEPs por Bairro
 
 Aplicação web leve, interativa e offline para localização rápida dos **novos CEPs de Imbé - RS**, com mapa ilustrado em SVG 3D e motor de busca por endereço com suporte a faixas numéricas e paridade.
+
+Olá! Eu sou o Daniel.
+Desenvolvedor Web Fullstack em formação e graduando em Análise e desenvolvimento de Sistemas pela Uniasselvi.
+Desenvolvi esta aplicação web com o intuíto de ajudar todas as pessoas de nosso município de Imbé, a encontrar rapidamente e de maneira intuitiva, o novo CEP atribuído ao seu logradouro, trazendo uma facilidade neste momento de transição de CEPs.
+Espero que gostem da aplicação, e que esta ferramenta seja realmente útil às pessoas.
+Se gostarem da aplicação, e, se quizerem dar uma estrela neste projeto, acessem o repozitório no meu perfil do GitHub em [Busca CEP Imbé](https://github.com/debem1972/buscaCepImbe), isso vai me ajudar muito.
+Se quizerem deixar críticas construtivas sobre o projeto ou sugestões de melhorias, acessem meu email profissional que está dentro do menú de ajuda.
+Um grande abraço!
 
 ---
 
