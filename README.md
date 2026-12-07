@@ -102,7 +102,7 @@ projetoNovoCEP/
 
 ## 👨‍💻 Autor e Contato
 
-Desenvolvido por **Daniel Bemfica**, graduando em **Análise e Desenvolvimento de Sistemas (UNIASSELVI)** e desenvolvedor Web Fullstack em formação.
+Desenvolvido por **Daniel Lopes Bemfica**, graduando em **Análise e Desenvolvimento de Sistemas (UNIASSELVI)** e desenvolvedor Web Fullstack em formação.
 
 Este projeto nasceu com o propósito cívico de ajudar os moradores e comerciantes de **Imbé - RS** a encontrarem seus novos CEPs de forma rápida, acessível e gratuita durante o período de transição cadastral.
 
