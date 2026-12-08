@@ -1,4 +1,4 @@
-const CACHE_NAME = 'imbe-cep-v10';
+const CACHE_NAME = 'imbe-cep-v11';
 
 const ASSETS_TO_CACHE = [
   './',
