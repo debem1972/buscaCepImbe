@@ -209,7 +209,6 @@
     <svg id="imbe-svg" viewBox="0 0 640 980" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"
       role="img" aria-label="Mapa interativo dos 25 bairros e localidades de Imbé - RS para consulta de CEP"
       tabindex="-1">
-      <title>Mapa Interativo de CEP de Imbé - RS</title>
       <desc>Selecione um dos 25 bairros no mapa para consultar o CEP por rua ou avenida em Imbé, Rio Grande do Sul.
       </desc>
       <defs>
@@ -443,12 +442,29 @@
       </g>
 
       <!-- 9. ROSA DOS VENTOS "N" (CANTO SUPERIOR DIREITO) -->
-      <g id="rosaDosVentos" transform="translate(592, 46)" filter="url(#cardShadow)" aria-hidden="true">
-        <circle cx="0" cy="3" r="24" fill="#cbd5e1" />
-        <circle cx="0" cy="0" r="24" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
-        <text x="0" y="-6" font-family="Trebuchet MS, sans-serif" font-size="11.5" font-weight="900" fill="#1e3a8a"
+      <g id="rosaDosVentos" transform="translate(592, 46)" aria-hidden="true">
+        <circle cx="0" cy="0" r="23" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.95" />
+        <!-- Marcações cardeais principais (N, L, S, O) -->
+        <line x1="0" y1="-23" x2="0" y2="-19" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+        <line x1="23" y1="0" x2="19" y2="0" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+        <line x1="0" y1="23" x2="0" y2="19" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+        <line x1="-23" y1="0" x2="-19" y2="0" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+        <!-- Marcações secundárias da bússola (a cada 30°) -->
+        <g stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity="0.85">
+          <line x1="10.5" y1="-18.2" x2="11.5" y2="-19.9" />
+          <line x1="18.2" y1="-10.5" x2="19.9" y2="-11.5" />
+          <line x1="18.2" y1="10.5" x2="19.9" y2="11.5" />
+          <line x1="10.5" y1="18.2" x2="11.5" y2="19.9" />
+          <line x1="-10.5" y1="18.2" x2="-11.5" y2="19.9" />
+          <line x1="-18.2" y1="10.5" x2="-19.9" y2="11.5" />
+          <line x1="-18.2" y1="-10.5" x2="-19.9" y2="-11.5" />
+          <line x1="-10.5" y1="-18.2" x2="-11.5" y2="-19.9" />
+        </g>
+        <text x="0" y="-10.5" font-family="Trebuchet MS, sans-serif" font-size="9.5" font-weight="900" fill="#ffffff"
           text-anchor="middle">N</text>
-        <polygon points="0,-2 6.5,14 0,10 -6.5,14" fill="#2563eb" />
+        <!-- Agulha bipartida: metade esquerda vazada, metade direita preenchida -->
+        <polygon points="0,-8 0,6 -9.5,13" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
+        <polygon points="0,-8 9.5,13 0,6" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
       </g>
 
       <!-- 10.1. BOTÃO DE AJUDA "?" SIMETRICAMENTE ABAIXO DA ROSA DOS VENTOS -->
