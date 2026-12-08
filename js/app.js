@@ -1380,30 +1380,41 @@ function ajustarViewBoxMobile() {
   const rosa = document.getElementById('rosaDosVentos');
   const helpBtn = document.getElementById('helpToggleBtn');
   const officialBadge = document.getElementById('imbeOfficialBadge');
+  const areaRural = document.querySelector('#bairros-layer .bairro-group[data-id="area-rural"]');
+  const placaImbe = document.getElementById('placaImbeTurismo');
+  const placaPonte = document.getElementById('placaPonteGaribaldi');
   if (!svg || !vp) return;
 
   if (window.innerWidth < 768) {
     const rect = vp.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
-      const viewH = Math.max(980, 640 * (rect.height / rect.width));
+      const mobileXMin = 102;
+      const mobileViewW = 470;
+      const viewH = Math.max(980, mobileViewW * (rect.height / rect.width));
       const yMin = -(viewH - 980) / 2;
-      svg.setAttribute('viewBox', `0 ${yMin.toFixed(2)} 640 ${viewH.toFixed(2)}`);
-      if (rosa) rosa.setAttribute('transform', `translate(592, ${(46 + yMin).toFixed(2)})`);
-      if (helpBtn) helpBtn.setAttribute('transform', `translate(592, ${(106 + yMin).toFixed(2)})`);
-      if (officialBadge) officialBadge.setAttribute('transform', `translate(440, ${(900 - yMin).toFixed(2)})`);
+      svg.setAttribute('viewBox', `${mobileXMin} ${yMin.toFixed(2)} ${mobileViewW} ${viewH.toFixed(2)}`);
+      if (areaRural) areaRural.setAttribute('transform', 'translate(92, 0)');
+      if (placaImbe) placaImbe.setAttribute('transform', 'translate(168, 412) rotate(-5)');
+      if (rosa) rosa.setAttribute('transform', `translate(538, ${(46 + yMin).toFixed(2)})`);
+      if (helpBtn) helpBtn.setAttribute('transform', `translate(538, ${(106 + yMin).toFixed(2)})`);
+      if (placaPonte) placaPonte.setAttribute('transform', 'translate(108, 924) scale(0.72)');
+      if (officialBadge) officialBadge.setAttribute('transform', `translate(402, ${(908 - yMin).toFixed(2)}) scale(0.85)`);
       return;
     }
   }
   svg.setAttribute('viewBox', '0 0 640 980');
+  if (areaRural) areaRural.removeAttribute('transform');
+  if (placaImbe) placaImbe.setAttribute('transform', 'translate(88, 412) rotate(-5)');
   if (rosa) rosa.setAttribute('transform', 'translate(592, 46)');
   if (helpBtn) helpBtn.setAttribute('transform', 'translate(592, 106)');
+  if (placaPonte) placaPonte.setAttribute('transform', 'translate(14, 924)');
   if (officialBadge) officialBadge.setAttribute('transform', 'translate(440, 900)');
 }
 
 window.addEventListener('resize', ajustarViewBoxMobile);
 window.addEventListener('orientationchange', ajustarViewBoxMobile);
-ajustarViewBoxMobile();
 initMap();
+ajustarViewBoxMobile();
 initVoiceFeatures();
 iniciarTooltipBoasVindas();
 
