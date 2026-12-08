@@ -11,12 +11,13 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 - Renderização visual em **SVG nativo** dos **25 bairros e localidades** de Imbé.
 - Extrusão 3D e elevação dos bairros ao passar o mouse ou selecionar.
 - Microanimações de ondas marítimas e elementos turísticos locais (Canal da Barra, Ponte Giuseppe Garibaldi, Lagoa Tramandaí).
-- Drawer lateral rápido como alternativa de seleção acessível para todos os 25 bairros.
+- **Zoom otimizado para smartphones (`< 768px`)**: ajuste dinâmico do `viewBox` e reposicionamento automático dos elementos de apoio para ampliar a legibilidade dos nomes dos bairros em telas pequenas, preservando integralmente o layout original em tablets, iPads e desktops.
 
-### 💡 Interface Limpa e Ajuda Sob Demanda (Efeito Bounce)
+### 💡 Interface Limpa, Boas-Vindas e Ajuda Sob Demanda (Efeito Bounce)
 - **Desobstrução do mapa**: Bairros superiores (como Imara e Santa Terezinha Norte) 100% visíveis em repouso, sem cards estáticos cobrindo o território.
-- **Botão circular de ajuda (`?`)**: Botão lúdico de 48px com relevo 3D, alinhado à vertical da Rosa dos Ventos.
-- **Painel temporizado com efeito *bounce***: Ao clicar em `?`, surgem suavemente com elasticidade o botão "⚠️ Aviso CEP" e a dica de operação (*"👆 Clique no seu bairro no mapa para buscar o novo CEP"*).
+- **Tooltip de boas-vindas**: Balão temporizado na abertura da aplicação (*"🔍 Pesquise o CEP clicando sobre seu bairro!"*, com fechamento automático em 8 segundos ou manual).
+- **Botão circular de ajuda (`?`)**: Botão lúdico de 48px com relevo 3D, alinhado na vertical abaixo da Rosa dos Ventos (que adota traço cartográfico plano para não se confundir com um botão).
+- **Painel temporizado com efeito *bounce***: Ao clicar em `?`, surgem os controles **⚠️ Aviso CEP**, **📄 PDF Oficial**, **🔒 Privacidade**, **👤 Sobre mim** e **🔊 Voz Ativa / 🔇 Voz Muda**.
 - **Auto-recolhimento inteligente**: O painel de ajuda se fecha de forma autônoma após 5 segundos de inatividade ou ao clicar fora da área, restabelecendo o visual limpo do mapa.
 - **Card de transição dos novos CEPs**: Informa os prazos de vigência da mudança cadastral com fechamento automático em 6 segundos ou manual.
 - **Navegação rápida (Mapa Geral)**: Botão independente "🗺️ Mapa Geral" que surge com animação *bounce* ao selecionar qualquer bairro, garantindo retorno imediato à visão inicial com um clique.
@@ -67,7 +68,7 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 ## 🗂️ Estrutura do Repositório
 
 ```
-projetoNovoCEP/
+buscaCepImbe/
 ├── index.html                           # Aplicação principal (SEO, PWA, HTML e SVG)
 ├── manifest.webmanifest                 # Manifesto PWA (ícones, tema e modo standalone)
 ├── sw.js                                # Service Worker para cache e uso offline
@@ -76,10 +77,11 @@ projetoNovoCEP/
 ├── js/
 │   ├── bairros-data.js                  # Base oficial dos 25 bairros e 733 logradouros
 │   └── app.js                           # Lógica do mapa, busca, acessibilidade, voz e PWA
-├── icons/                               # Ícones PWA (32px, 180px, 192px e 512px)
+├── icons/                               # Ícones PWA (32px, 180px, 192px, 512px) e ícones de contato
 ├── docs/
 │   ├── Novos_CEPs_Imbe_Contaltec.pdf    # Tabela oficial de novos CEPs
 │   └── funcionamento_motor_de_busca.md  # Documentação técnica do motor de busca
+├── LICENSE                              # Licença MIT do projeto
 └── README.md                            # Documentação do projeto
 ```
 
@@ -110,3 +112,9 @@ Este projeto nasceu com o propósito cívico de ajudar os moradores e comerciant
 - **GitHub:** [github.com/debem1972](https://github.com/debem1972)
 - **LinkedIn:** [linkedin.com/in/daniellopesbemfica](https://www.linkedin.com/in/daniellopesbemfica/)
 - **Sugestões ou correções de logradouros:** abra uma [Issue](https://github.com/debem1972/buscaCepImbe/issues) ou envie um e-mail.
+
+---
+
+## 📄 Licença
+
+Este projeto está licenciado sob a **Licença MIT** — veja o arquivo [`LICENSE`](LICENSE) para mais detalhes.
