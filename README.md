@@ -7,7 +7,7 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 
 ## ✨ Funcionalidades
 
-### 🗺️ Mapa Ilustrado Interativo (Estilo Duolingo)
+### 🗺️ Mapa Ilustrado Interativo
 - Renderização visual em **SVG nativo** dos **25 bairros e localidades** de Imbé.
 - Extrusão 3D e elevação dos bairros ao passar o mouse ou selecionar.
 - Microanimações de ondas marítimas e elementos turísticos locais (Canal da Barra, Ponte Giuseppe Garibaldi, Lagoa Tramandaí).
