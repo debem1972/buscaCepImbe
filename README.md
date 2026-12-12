@@ -1,6 +1,8 @@
 
 # Busca CEP Imbé | Guia Interativo de CEP por Bairro
 
+🔗 **Acesse:** https://buscacepimbe.novocep.workers.dev
+
 Aplicação web leve, interativa e offline para localização rápida dos **novos CEPs de Imbé - RS**, com mapa ilustrado em SVG 3D e motor de busca por endereço com suporte a faixas numéricas e paridade.
 
 ---
@@ -62,6 +64,9 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 - **733 logradouros mapeados** a partir do documento oficial *Novos CEPs de Imbé (Contaltec Contabilidade / Correios)*.
 - Cobertura completa de todas as 25 divisões territoriais do município:
   - *Área Rural de Imbé, Albatroz, Asa Branca, Centro, Courhasa, Ecadenar, Harmonia, Harmonia Extensão B, Imara, Imbé Barra Norte, Ipiranga, Mariluz, Mariluz Norte, Mariluz Plano B, Mariluz Plano C, Mariluz Plano D, Marisul, Morada do Sol, Nordeste, Nova Nordeste, Nova Santa Terezinha Norte, Presidente, Riviera, Santa Terezinha e Santa Terezinha Norte.*
+
+## Atualizações da fonte de dados
+- *A atualização de futuros logradouros e modificações de CEPs de logradouros existentes serão executados manualmente devido a ausência de conexão com qualquer API oficial dos correios por decisão arquitetural*
 
 ---
 

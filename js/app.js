@@ -1,3 +1,8 @@
+// Migração: quem abrir a URL antiga do GitHub Pages é enviado para a nova.
+if (location.hostname === 'debem1972.github.io') {
+  location.replace('https://buscacepimbe.novocep.workers.dev/' + location.search + location.hash);
+}
+
 const mapViewport = document.getElementById('mapViewport');
 const bairrosLayer = document.getElementById('bairros-layer');
 const mapTooltip = document.getElementById('mapTooltip');
@@ -70,7 +75,7 @@ let isVoiceOutputEnabled = true;
 try {
   const savedVoicePref = localStorage.getItem('imbe_cep_voice_enabled');
   if (savedVoicePref === 'false') isVoiceOutputEnabled = false;
-} catch (err) {}
+} catch (err) { }
 
 function announce(message) {
   if (!liveAnnouncer) return;
@@ -97,7 +102,7 @@ function pararFala() {
   if ('speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel();
-    } catch (err) {}
+    } catch (err) { }
   }
 }
 
@@ -145,7 +150,7 @@ function initVoiceFeatures() {
         isVoiceOutputEnabled = !isVoiceOutputEnabled;
         try {
           localStorage.setItem('imbe_cep_voice_enabled', String(isVoiceOutputEnabled));
-        } catch (err) {}
+        } catch (err) { }
         if (!isVoiceOutputEnabled) {
           pararFala();
           announce('Leitura por voz desativada.');
@@ -641,10 +646,10 @@ function resetToInitialState() {
   if (!selectedBairro) return;
 
   if (activeRecognition) {
-    try { activeRecognition.stop(); } catch (err) {}
+    try { activeRecognition.stop(); } catch (err) { }
   }
   if ('speechSynthesis' in window) {
-    try { window.speechSynthesis.cancel(); } catch (err) {}
+    try { window.speechSynthesis.cancel(); } catch (err) { }
   }
 
   selectedBairro = null;
@@ -1426,6 +1431,6 @@ iniciarTooltipBoasVindas();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').catch(() => { });
   });
 }

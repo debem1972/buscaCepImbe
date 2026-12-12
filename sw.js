@@ -1,8 +1,7 @@
-const CACHE_NAME = 'imbe-cep-v11';
+const CACHE_NAME = 'imbe-cep-v12';
 
 const ASSETS_TO_CACHE = [
   './',
-  './index.html',
   './css/styles.css',
   './js/bairros-data.js',
   './js/app.js',
@@ -50,7 +49,7 @@ self.addEventListener('fetch', (event) => {
 
       return fetch(event.request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          if (networkResponse && networkResponse.status === 200 && !networkResponse.redirected) {
             const responseClone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => {
               cache.put(event.request, responseClone);
@@ -60,9 +59,9 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => {
           if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
+            return caches.match('./');
           }
-          return undefined;
+          return Response.error();
         });
     })
   );
