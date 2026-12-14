@@ -1429,8 +1429,68 @@ ajustarViewBoxMobile();
 initVoiceFeatures();
 iniciarTooltipBoasVindas();
 
-if ('serviceWorker' in navigator) {
+function iniciarAtualizacaoServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+
+  const banner = document.getElementById('swUpdateBanner');
+  const updateBtn = document.getElementById('swUpdateBtn');
+  const closeBtn = document.getElementById('swUpdateCloseBtn');
+  let waitingWorker = null;
+  let refreshing = false;
+
+  function exibirBannerAtualizacao(worker) {
+    if (!worker || !banner) return;
+    waitingWorker = worker;
+    banner.classList.remove('hidden');
+    banner.setAttribute('aria-hidden', 'false');
+  }
+
+  function ocultarBannerAtualizacao() {
+    if (!banner) return;
+    banner.classList.add('hidden');
+    banner.setAttribute('aria-hidden', 'true');
+  }
+
+  if (updateBtn) {
+    updateBtn.addEventListener('click', () => {
+      if (waitingWorker) {
+        updateBtn.disabled = true;
+        updateBtn.textContent = 'Atualizando...';
+        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+      } else {
+        window.location.reload();
+      }
+    });
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', ocultarBannerAtualizacao);
+  }
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => { });
+    navigator.serviceWorker.register('./sw.js').then((registration) => {
+      if (registration.waiting && navigator.serviceWorker.controller) {
+        exibirBannerAtualizacao(registration.waiting);
+      }
+
+      registration.addEventListener('updatefound', () => {
+        const newWorker = registration.installing;
+        if (!newWorker) return;
+
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            exibirBannerAtualizacao(newWorker);
+          }
+        });
+      });
+    }).catch(() => { });
   });
 }
+
+iniciarAtualizacaoServiceWorker();

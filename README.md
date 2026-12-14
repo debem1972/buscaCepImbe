@@ -53,7 +53,7 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 
 ### 📱 Arquitetura Modular, PWA e Modo Offline
 - Estruturado em **HTML5 + CSS3 + JavaScript puro** separados em módulos limpos, sem dependências externas ou bundlers.
-- **Progressive Web App (PWA):** Inclui `manifest.webmanifest`, ícones dedicados (`192x192`, `512x512`, `apple-touch-icon` e favicon) e Service Worker (`sw.js`) com cache offline de todos os recursos e do PDF oficial.
+- **Progressive Web App (PWA):** Inclui `manifest.webmanifest`, ícones dedicados (`192x192`, `512x512`, `apple-touch-icon` e favicon), cabeçalhos de cache (`_headers`) e Service Worker (`sw.js`) com cache offline de todos os recursos, versionamento automático no deploy e aviso interativo na interface (*"Nova versão disponível!"* com botão **Atualizar**) sempre que uma atualização é publicada.
 - **O que funciona 100% offline:** após o primeiro carregamento ou instalação como PWA, o mapa interativo, a consulta dos 25 bairros e 733 logradouros por texto/número e o PDF oficial operam integralmente sem internet. Os recursos de voz da Web Speech API seguem as limitações de rede e de pacotes de voz locais do navegador/dispositivo.
 - Funciona tanto via servidor web/GitHub Pages (com instalação PWA) quanto diretamente pelo arquivo `index.html`.
 
@@ -77,6 +77,7 @@ buscaCepImbe/
 ├── index.html                           # Aplicação principal (SEO, PWA, HTML e SVG)
 ├── manifest.webmanifest                 # Manifesto PWA (ícones, tema e modo standalone)
 ├── sw.js                                # Service Worker para cache e uso offline
+├── _headers                             # Cabeçalhos HTTP para Cloudflare Workers (no-cache em sw.js)
 ├── css/
 │   └── styles.css                       # Estilos da interface, mapa e acessibilidade
 ├── js/
@@ -85,6 +86,7 @@ buscaCepImbe/
 ├── icons/                               # Ícones PWA (32px, 180px, 192px, 512px) e ícones de contato
 ├── docs/
 │   ├── Novos_CEPs_Imbe_Contaltec.pdf    # Tabela oficial de novos CEPs
+│   ├── ficha_tecnica_projeto.md         # Ficha técnica e métricas de engenharia de software
 │   └── funcionamento_motor_de_busca.md  # Documentação técnica do motor de busca
 ├── LICENSE                              # Licença MIT do projeto
 └── README.md                            # Documentação do projeto
