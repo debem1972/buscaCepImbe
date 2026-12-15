@@ -746,16 +746,6 @@ body {
   font-weight: 800;
 }
 
-.badge-cep-tag {
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 800;
-  background: #f1f5f9;
-  color: #475569;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
 .duo-search-box {
   background: #ffffff;
   border: 3.5px solid #cbd5e1;

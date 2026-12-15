@@ -14,7 +14,6 @@ const searchOverlay = document.getElementById('searchOverlay');
 const selectedBairroBadge = document.getElementById('selectedBairroBadge');
 const selectedBairroDot = document.getElementById('selectedBairroDot');
 const selectedBairroTitle = document.getElementById('selectedBairroTitle');
-const selectedBairroFaixa = document.getElementById('selectedBairroFaixa');
 const streetInput = document.getElementById('streetInput');
 const cepSearchForm = document.getElementById('cepSearchForm');
 const suggestionsBox = document.getElementById('suggestionsBox');
@@ -624,7 +623,6 @@ function selectBairro(bairro) {
 
   const displayName = bairro.nome === 'Barra Norte' ? 'Imbé Barra Norte' : bairro.nome;
   selectedBairroTitle.textContent = displayName;
-  selectedBairroFaixa.textContent = bairro.faixaCep;
   selectedBairroDot.style.backgroundColor = bairro.corTopo;
   selectedBairroBadge.style.borderColor = bairro.corTopo;
 
@@ -635,7 +633,7 @@ function selectBairro(bairro) {
   crossBairroCard.classList.remove('visible');
   notFoundCard.classList.remove('visible');
   renderSuggestions('');
-  announce(`Bairro ${displayName} selecionado. Faixa de CEP ${bairro.faixaCep}. Digite ou fale o nome da rua.`);
+  announce(`Bairro ${displayName} selecionado. Digite ou fale o nome da rua.`);
 
   setTimeout(() => streetInput.focus(), 140);
 }
