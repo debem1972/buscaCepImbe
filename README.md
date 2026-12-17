@@ -19,7 +19,7 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 - **Desobstrução do mapa**: Bairros superiores (como Imara e Santa Terezinha Norte) 100% visíveis em repouso, sem cards estáticos cobrindo o território.
 - **Tooltip de boas-vindas**: Balão temporizado na abertura da aplicação (*"🔍 Pesquise o CEP clicando sobre seu bairro!"*, com fechamento automático em 8 segundos ou manual).
 - **Botão circular de ajuda (`?`)**: Botão lúdico de 48px com relevo 3D, alinhado na vertical abaixo da Rosa dos Ventos (que adota traço cartográfico plano para não se confundir com um botão).
-- **Painel temporizado com efeito *bounce***: Ao clicar em `?`, surgem os controles **⚠️ Aviso CEP**, **📄 PDF Oficial**, **🔒 Privacidade**, **👤 Sobre mim** e **🔊 Voz Ativa / 🔇 Voz Muda**.
+- **Painel temporizado com efeito *bounce***: Ao clicar em `?`, surgem os controles **⚠️ Aviso CEP**, **📄 PDF Oficial**, **❓ FAQ**, **🔒 Privacidade**, **👤 Sobre mim** e **🔊 Voz Ativa / 🔇 Voz Muda**.
 - **Auto-recolhimento inteligente**: O painel de ajuda se fecha de forma autônoma após 5 segundos de inatividade ou ao clicar fora da área, restabelecendo o visual limpo do mapa.
 - **Card de transição dos novos CEPs**: Informa os prazos de vigência da mudança cadastral com fechamento automático em 6 segundos ou manual.
 - **Navegação rápida (Mapa Geral)**: Botão independente "🗺️ Mapa Geral" que surge com animação *bounce* ao selecionar qualquer bairro, garantindo retorno imediato à visão inicial com um clique.
@@ -46,7 +46,8 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
     - *Busca por voz (`SpeechRecognition`):* na maioria dos navegadores (como Chrome e Edge), o reconhecimento de fala processa o áudio na nuvem e **requer conexão com a internet** (salvo em aparelhos com pacote de ditado offline nativo configurado). Sem internet, a busca digitada continua funcionando normalmente.
     - *Leitura em voz alta (`speechSynthesis`):* funciona offline **quando o sistema operacional/navegador possui uma voz `pt-BR` instalada localmente**; caso utilize vozes remotas em nuvem, dependerá de conexão.
 - **Conforto visual:** Suporte a `@media (prefers-reduced-motion: reduce)` respeitando a preferência de movimento reduzido do sistema operacional.
-- **SEO Técnico:** Metadados (`description`, `robots`, Open Graph, Twitter Card), dados estruturados `JSON-LD` (`schema.org/WebApplication` e `Place` para Imbé/RS) e índice semântico de bairros e faixas de CEP para indexação em buscadores.
+- **SEO Técnico:** Metadados (`title`, `description`, `robots`, `canonical`, Open Graph com `og:image`, Twitter Card), dados estruturados `JSON-LD` (`schema.org/WebApplication`, `Place` para Imbé/RS e `FAQPage`), `robots.txt`, `sitemap.xml` e índice semântico estático dos 25 bairros para indexação em buscadores.
+- **Perguntas Frequentes (FAQ):** Botão **❓ FAQ** no painel de ajuda (`?`) abrindo modal com *accordion* responsivo (`<details>`/`<summary>`) sobre como buscar por logradouro, fonte oficial (com link para a Prefeitura de Imbé), faixas numéricas, busca global, modo offline e privacidade.
 - **Consulta ao Documento Original:** Botão **📄 PDF Oficial** no painel de ajuda (`?`) para download/abertura direta da tabela oficial dos Correios em PDF (`Guia CEP Imbé - Correios.pdf`).
 - **Transparência e LGPD:** Botão **🔒 Privacidade** no painel de ajuda (`?`) exibindo o card informativo (com suporte a leitura em voz alta e fechamento por `Esc`/clique fora) esclarecendo que não há coleta/armazenamento de dados, nem gravação de áudio pelo aplicativo.
 - **Sobre o Autor e Contato:** Botão **👤 Sobre mim** no painel de ajuda (`?`) apresentando a motivação do projeto e canais diretos de feedback (e-mail com cópia em um clique, GitHub e LinkedIn).
@@ -74,9 +75,11 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
 
 ```
 buscaCepImbe/
-├── index.html                           # Aplicação principal (SEO, PWA, HTML e SVG)
+├── index.html                           # Aplicação principal (SEO, JSON-LD, PWA, HTML e SVG)
 ├── manifest.webmanifest                 # Manifesto PWA (ícones, tema e modo standalone)
 ├── sw.js                                # Service Worker para cache e uso offline
+├── robots.txt                           # Diretivas de rastreamento para buscadores
+├── sitemap.xml                          # Mapa XML da URL canônica para indexação
 ├── _headers                             # Cabeçalhos HTTP para Cloudflare Workers (no-cache em sw.js)
 ├── css/
 │   └── styles.css                       # Estilos da interface, mapa e acessibilidade

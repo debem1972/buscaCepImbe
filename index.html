@@ -6,51 +6,114 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self';" />
-  <title>Busca CEP Imbé | Guia interativo de CEP por Bairro</title>
+  <title>Novo CEP Imbé - RS | Buscar CEP por Logradouro, Rua e Bairro</title>
   <meta name="description"
-    content="Consulte os novos CEPs por logradouro e bairro de Imbé - RS no mapa interativo. Busque ruas, avenidas, faixas de numeração e bairros de Imbé com acessibilidade e busca por voz." />
+    content="Consulte o novo CEP de Imbé - RS por logradouro, rua, avenida ou bairro no mapa interativo. Substitui o antigo CEP geral 95625-000. Busca por voz, faixas numéricas e acesso gratuito." />
   <meta name="author" content="Daniel Lopes Bemfica" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://buscacepimbe.novocep.workers.dev/" />
   <meta property="og:url" content="https://buscacepimbe.novocep.workers.dev/" />
+  <meta property="og:site_name" content="Busca CEP Imbé" />
   <meta name="theme-color" content="#0ea5e9" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="pt_BR" />
-  <meta property="og:title" content="Busca CEP Imbé | Guia interativo de CEP por Bairro" />
+  <meta property="og:title" content="Novo CEP Imbé - RS | Buscar CEP por Logradouro, Rua e Bairro" />
   <meta property="og:description"
-    content="Mapa interativo oficial para consulta de novos CEPs por bairro e logradouro em Imbé - RS, com busca por voz e suporte a leitores de tela." />
+    content="Mapa interativo para consulta dos novos CEPs por bairro e logradouro em Imbé - RS, com busca por voz, PDF oficial dos Correios e suporte a leitores de tela." />
+  <meta property="og:image" content="https://buscacepimbe.novocep.workers.dev/icons/icon-512.png" />
+  <meta property="og:image:alt" content="Ícone do aplicativo Busca CEP Imbé - RS" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Busca CEP Imbé | Guia interativo de CEP por Bairro" />
+  <meta name="twitter:title" content="Novo CEP Imbé - RS | Buscar CEP por Logradouro, Rua e Bairro" />
   <meta name="twitter:description"
-    content="Consulte os novos CEPs por bairro e logradouro em Imbé - RS de forma interativa e acessível." />
+    content="Consulte os novos CEPs por bairro e logradouro em Imbé - RS de forma interativa, gratuita e acessível." />
+  <meta name="twitter:image" content="https://buscacepimbe.novocep.workers.dev/icons/icon-512.png" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Busca CEP Imbé | Guia interativo de CEP por Bairro",
-      "description": "Aplicação web interativa para consulta dos novos CEPs por bairro e logradouro no município de Imbé, Rio Grande do Sul.",
-      "applicationCategory": "UtilityApplication",
-      "operatingSystem": "All",
-      "inLanguage": "pt-BR",
-      "author": {
-        "@type": "Person",
-        "name": "Daniel Lopes Bemfica",
-        "url": "https://github.com/debem1972",
-        "sameAs": [
-          "https://github.com/debem1972",
-          "https://www.linkedin.com/in/daniellopesbemfica/"
-        ]
-      },
-      "about": {
-        "@type": "Place",
-        "name": "Imbé",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Imbé",
-          "addressRegion": "RS",
-          "addressCountry": "BR"
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Busca CEP Imbé | Guia interativo de CEP por Bairro",
+          "url": "https://buscacepimbe.novocep.workers.dev/",
+          "description": "Aplicação web interativa para consulta dos novos CEPs por bairro e logradouro no município de Imbé, Rio Grande do Sul.",
+          "applicationCategory": "UtilityApplication",
+          "operatingSystem": "All",
+          "inLanguage": "pt-BR",
+          "isAccessibleForFree": true,
+          "author": {
+            "@type": "Person",
+            "name": "Daniel Lopes Bemfica",
+            "url": "https://github.com/debem1972",
+            "sameAs": [
+              "https://github.com/debem1972",
+              "https://www.linkedin.com/in/daniellopesbemfica/"
+            ]
+          },
+          "about": {
+            "@type": "Place",
+            "name": "Imbé",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Imbé",
+              "addressRegion": "RS",
+              "addressCountry": "BR"
+            }
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Como buscar o novo CEP por logradouro (rua ou avenida) em Imbé?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Clique no seu bairro no mapa interativo e digite o nome da rua ou avenida (com ou sem número). Você também pode usar a busca por voz (ícone de microfone) ou consultar o documento oficial em PDF Oficial no menu de ajuda (?)."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Este aplicativo é oficial?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Esta aplicação é baseada na tabela oficial em PDF de novos CEPs de Imbé, divulgada pelo site oficial da Prefeitura de Imbé, e disponibiliza para download o Guia CEP Imbé dos Correios."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Por que algumas avenidas e ruas têm mais de um CEP em Imbé?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Vias extensas (como a Avenida Paraguassu) são divididas por faixas de numeração e lado par ou ímpar, ou atravessam mais de um bairro. Ao digitar o número do imóvel junto ao nome da rua, o aplicativo identifica automaticamente o trecho e o bairro corretos."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "O que fazer se eu não souber o bairro do meu endereço ou errar o bairro no mapa?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Se você digitar o logradouro e o número dentro de outro bairro, o buscador faz uma varredura global nos 25 bairros e mostra automaticamente o bairro correto e o CEP correspondente."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Este aplicativo é gratuito e funciona sem internet?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "É uma ferramenta gratuita e open source. Após o primeiro acesso ou instalação no celular (PWA), o mapa, a busca por texto e o PDF oficial funcionam 100% offline. A busca por voz depende do suporte do navegador ou dispositivo."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "O site grava minhas buscas ou o áudio do meu microfone?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Não. Nenhuma busca ou dado pessoal é coletado ou enviado para servidores. Na busca por voz, o áudio é processado apenas pelo próprio navegador ou dispositivo para transcrever o endereço."
+              }
+            }
+          ]
         }
-      }
+      ]
     }
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -70,7 +133,7 @@
 
   <div id="mapViewport" class="map-viewport" role="main" aria-label="Mapa interativo de CEP de Imbé - RS"
     title="Clique fora de um bairro para voltar ao mapa geral">
-    <h1 class="sr-only">Imbé - RS: Guia Interativo de CEP por Bairro e Logradouro</h1>
+    <h1 class="sr-only">Novo CEP Imbé - RS: Buscar CEP por Logradouro, Rua, Avenida e Bairro</h1>
     <div id="liveAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Tooltip Divertido estilo Duolingo no Hover dos Bairros -->
@@ -117,6 +180,11 @@
         title="Baixar Guia CEP Imbé - Correios (PDF)">
         <span aria-hidden="true">📄</span> PDF Oficial
       </a>
+      <button id="faqBtn" type="button" class="duo-pill-btn faq-btn"
+        aria-label="Abrir perguntas frequentes sobre o novo CEP de Imbé" aria-expanded="false" aria-controls="faqCard"
+        title="Perguntas frequentes (FAQ)">
+        <span aria-hidden="true">❓</span> FAQ
+      </button>
       <button id="privacidadeBtn" type="button" class="duo-pill-btn privacidade-btn"
         aria-label="Abrir informações de privacidade e LGPD" aria-expanded="false" aria-controls="privacidadeCard"
         title="Privacidade e LGPD">
@@ -169,6 +237,42 @@
           <li><strong>Preferência local:</strong> apenas a opção de voz ativa/muda fica salva no navegador
             (<code>localStorage</code>).</li>
         </ul>
+      </div>
+    </div>
+
+    <!-- Card de Perguntas Frequentes (FAQ) -->
+    <div id="faqCard" class="transicao-card faq-card" role="dialog" aria-modal="true" aria-hidden="true"
+      aria-label="Perguntas frequentes sobre o novo CEP de Imbé" aria-describedby="faqBody">
+      <div class="transicao-header">
+        <span class="transicao-title"><span aria-hidden="true">❓</span> Perguntas Frequentes (FAQ)</span>
+        <button id="closeFaqBtn" type="button" class="transicao-close-btn"
+          aria-label="Fechar perguntas frequentes">✕</button>
+      </div>
+      <div id="faqBody" class="transicao-body faq-body">
+        <details class="faq-item">
+          <summary class="faq-question">1. Como buscar o novo CEP por logradouro (rua ou avenida) em Imbé?</summary>
+          <p class="faq-answer">Clique no seu bairro no mapa interativo e digite o nome da rua ou avenida (com ou sem número). Você também pode usar a busca por voz (ícone de microfone) ou consultar o documento oficial em <strong>📄 PDF Oficial</strong> no menu de ajuda (<code>?</code>).</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">2. Este aplicativo é oficial?</summary>
+          <p class="faq-answer">Esta aplicação é baseada na tabela oficial em PDF de novos CEPs de Imbé, divulgada pelo site oficial da <a href="https://www.imbe.rs.gov.br/noticia/28788?titulo=Imb%C3%A9+passa+a+contar+com+mais+de+700+registros+de+CEPs" target="_blank" rel="noopener noreferrer" class="faq-link">Prefeitura de Imbé</a>, e disponibiliza para download o documento oficial dos Correios (<em>Guia CEP Imbé - Correios.pdf</em>).</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">3. Por que algumas avenidas e ruas têm mais de um CEP em Imbé?</summary>
+          <p class="faq-answer">Vias extensas (como a <em>Avenida Paraguassu</em>) são divididas por <strong>faixas de numeração</strong> e <strong>lado par ou ímpar</strong>, ou atravessam mais de um bairro. Ao digitar o número do imóvel junto ao nome da rua, o aplicativo identifica automaticamente o trecho e o bairro corretos.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">4. O que fazer se eu não souber o bairro do meu endereço ou errar o bairro no mapa?</summary>
+          <p class="faq-answer">Se você digitar o logradouro e o número dentro de outro bairro, o buscador faz uma <strong>varredura global nos 25 bairros</strong> e mostra automaticamente o bairro correto e o CEP correspondente.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">5. Este aplicativo é gratuito e funciona sem internet?</summary>
+          <p class="faq-answer">É uma ferramenta gratuita e <em>open source</em>. Após o primeiro acesso ou instalação no celular (PWA), o mapa, a busca por texto e o PDF oficial funcionam <strong>100% offline</strong>. <em>(A busca por voz depende do suporte do navegador/dispositivo.)</em></p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">6. O site grava minhas buscas ou o áudio do meu microfone?</summary>
+          <p class="faq-answer">Não. Nenhuma busca ou dado pessoal é coletado ou enviado para servidores. Na busca por voz, o áudio é processado apenas pelo próprio navegador/dispositivo para transcrever o endereço.</p>
+        </details>
       </div>
     </div>
 
@@ -638,6 +742,35 @@
     </div>
 
     <section id="seoBairrosDirectory" class="sr-only" aria-label="Índice de bairros e faixas de CEP de Imbé - RS">
+      <h2>Novo CEP Imbé - RS por Logradouro e Bairro</h2>
+      <p>Consulte os novos CEPs por logradouro (rua, avenida, travessa e praça) em Imbé - RS, em substituição ao antigo CEP geral 95625-000. Cobertura completa dos 25 bairros do município:</p>
+      <ul>
+        <li>Área Rural de Imbé</li>
+        <li>Albatroz</li>
+        <li>Asa Branca</li>
+        <li>Centro</li>
+        <li>Courhasa</li>
+        <li>Ecadenar</li>
+        <li>Harmonia</li>
+        <li>Harmonia Extensão B</li>
+        <li>Imara</li>
+        <li>Imbé Barra Norte</li>
+        <li>Ipiranga</li>
+        <li>Mariluz</li>
+        <li>Mariluz Norte</li>
+        <li>Mariluz Plano B</li>
+        <li>Mariluz Plano C</li>
+        <li>Mariluz Plano D</li>
+        <li>Marisul</li>
+        <li>Morada do Sol</li>
+        <li>Nordeste</li>
+        <li>Nova Nordeste</li>
+        <li>Nova Santa Terezinha Norte</li>
+        <li>Presidente</li>
+        <li>Riviera</li>
+        <li>Santa Terezinha</li>
+        <li>Santa Terezinha Norte</li>
+      </ul>
     </section>
   </div>
 

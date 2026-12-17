@@ -1,7 +1,7 @@
 # Ficha Técnica de Engenharia de Software
 
 **Projeto:** Imbé - RS | Guia Interativo de Novos CEPs por Bairro  
-**Versão de referência:** 1.0 (encerramento funcional em 09/12/2026; atualização de infraestrutura em 12/12/2026)  
+**Versão de referência:** 1.0 (encerramento funcional em 09/12/2026; infraestrutura Cloudflare Workers em 12/12/2026; SEO e FAQ em 17/12/2026)  
 **Licença:** MIT License ([LICENSE](../LICENSE))  
 **Finalidade documental:** Registro técnico, arquitetural e métrico para apresentação acadêmica.
 
@@ -23,12 +23,15 @@ Todo o processamento ocorre no navegador do usuário (*client-side*), sem depend
 | **Último commit registrado (`main`)** | 12/12/2026 às 16h16 |
 | **Data de encerramento funcional (v1.0)** | 09/12/2026 |
 | **Atualização de infraestrutura (Cloudflare Workers)** | 12/12/2026 |
+| **Atualização de SEO técnico, PDF oficial e FAQ** | 17/12/2026 |
 | **Esforço total estimado** | ~32 horas de desenvolvimento (média de ~3h/dia em dias não consecutivos) |
 | **Volume de versionamento** | 60+ commits no histórico Git (fluxo `main`, `develop`, `feature/*`, `docs/*`) |
 
 O desenvolvimento seguiu entregas incrementais verificáveis pelo histórico de commits: estruturação do mapa SVG e da base de 733 logradouros, refinamento do motor de busca e dos traçados dos 25 bairros, ajustes de responsividade entre desktop e mobile, implementação de acessibilidade WAI-ARIA e recursos de voz, empacotamento como Progressive Web App (PWA), endurecimento de segurança com Content Security Policy (CSP), inclusão da licença MIT e refinamento do conteúdo institucional (*Sobre Mim*).  
 
 **Atualização pós-lançamento (12/12/2026):** Preparação para migração do GitHub Pages para Cloudflare Workers — redirecionamento automático de origem, meta tags `canonical` e `og:url` para SEO em domínio customizado, `mobile-web-app-capable` para PWA nativo Android, bump do Service Worker para v12 com estratégia de cache refinada (exclusão de `index.html` explícito, verificação de `redirected`, fallback offline alterado) e backup do SW anterior em `swOriginal.js`.
+
+**Atualização de indexação e documentação (17/12/2026):** Criação de `robots.txt` e `sitemap.xml` (com bypass no `sw.js`), otimização de `<title>`, `<meta description>`, `og:image`, `twitter:image`, inclusão de `JSON-LD` (`FAQPage`) e índice estático `#seoBairrosDirectory`, substituição do PDF de download pelo documento oficial dos Correios (`Guia CEP Imbé - Correios.pdf`) e adição do modal **❓ FAQ** com *accordion* responsivo no painel de ajuda (`?`).
 
 ---
 
@@ -47,20 +50,21 @@ A aplicação adota uma arquitetura estática modular **sem dependências extern
 
 ## 4. Métricas de Código e Tamanho dos Ativos
 
-Os números abaixo correspondem ao levantamento direto do repositório oficial (`buscaCepImbe`) na versão 1.0 (em 09/12/2026).
+Os números abaixo correspondem ao levantamento direto do repositório oficial (`buscaCepImbe`) após a atualização de 17/12/2026.
 
 ### 4.1 Linhas de código por camada da aplicação
 
 | Arquivo | Papel na Arquitetura | Linhas | Tamanho |
 | :--- | :--- | :---: | :---: |
-| `js/app.js` | Lógica do mapa, busca, acessibilidade, voz, PWA e redirect Cloudflare | 1.436 | ~51 KB (50.970 bytes) |
-| `css/styles.css` | Estilização da interface, animações e responsividade | 1.349 | ~26 KB (26.155 bytes) |
-| `js/bairros-data.js` | Base oficial dos 25 bairros e 733 logradouros | 1.089 | ~62 KB (62.995 bytes) |
-| `index.html` | Estrutura semântica, SEO/JSON-LD, CSP, mapa SVG e meta tags produção | 637 | ~36 KB (36.835 bytes) |
-| `sw.js` | Service Worker v12 para cache e operação offline (estratégia refinada) | 69 | ~1,8 KB (1.812 bytes) |
-| `swOriginal.js` | Backup do Service Worker v11 (histórico de migração) | 69 | ~1,8 KB (1.812 bytes) |
+| `js/app.js` | Lógica do mapa, busca, acessibilidade, voz, FAQ, PWA e redirect | 1.559 | ~54,6 KB (54.552 bytes) |
+| `css/styles.css` | Estilização da interface, modal FAQ, animações e responsividade | 1.552 | ~29,8 KB (29.820 bytes) |
+| `js/bairros-data.js` | Base oficial dos 25 bairros e 733 logradouros | 1.089 | ~63,0 KB (62.995 bytes) |
+| `index.html` | Estrutura semântica, SEO/JSON-LD, CSP, mapa SVG e modal FAQ | 778 | ~45,8 KB (45.776 bytes) |
+| `sw.js` | Service Worker para cache e operação offline | 74 | ~2,1 KB (2.070 bytes) |
 | `manifest.webmanifest` | Manifesto de instalação PWA | 26 | 690 bytes |
-| **Total da aplicação** | **Núcleo funcional (código + dados + backup SW)** | **4.675** | **~177 KB** |
+| `sitemap.xml` | Mapa XML da URL canônica para motores de busca | 9 | 284 bytes |
+| `robots.txt` | Diretivas de rastreamento para indexadores | 4 | 86 bytes |
+| **Total da aplicação** | **Núcleo funcional (código + dados + SEO/PWA)** | **5.091** | **~196 KB** |
 
 ### 4.2 Ativos complementares e documentação
 
@@ -99,5 +103,5 @@ Todas as decisões de negócio, a validação dos dados oficiais de logradouros 
 - Visão de uso, funcionalidades e instruções de execução: [README.md](../README.md)
 - Licença do projeto: [LICENSE](../LICENSE)
 - Detalhamento algorítmico da busca por endereço, faixas e paridade: [funcionamento_motor_de_busca.md](funcionamento_motor_de_busca.md)
-- Fonte primária oficial: [Novos_CEPs_Imbe_Contaltec.pdf](Novos_CEPs_Imbe_Contaltec.pdf)
+- Documento oficial para download: [Guia CEP Imbé - Correios.pdf](Guia%20CEP%20Imb%C3%A9%20-%20Correios.pdf)
 - URL de produção (Cloudflare Workers): https://buscacepimbe.novocep.workers.dev

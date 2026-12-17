@@ -1,8 +1,3 @@
-// Migração: quem abrir a URL antiga do GitHub Pages é enviado para a nova.
-if (location.hostname === 'debem1972.github.io') {
-  location.replace('https://buscacepimbe.novocep.workers.dev/' + location.search + location.hash);
-}
-
 const mapViewport = document.getElementById('mapViewport');
 const bairrosLayer = document.getElementById('bairros-layer');
 const mapTooltip = document.getElementById('mapTooltip');
@@ -52,6 +47,10 @@ const sobreBtn = document.getElementById('sobreBtn');
 const sobreCard = document.getElementById('sobreCard');
 const sobreBody = document.getElementById('sobreBody');
 const closeSobreBtn = document.getElementById('closeSobreBtn');
+const faqBtn = document.getElementById('faqBtn');
+const faqCard = document.getElementById('faqCard');
+const faqBody = document.getElementById('faqBody');
+const closeFaqBtn = document.getElementById('closeFaqBtn');
 const copyEmailBtn = document.getElementById('copyEmailBtn');
 const copyEmailText = document.getElementById('copyEmailText');
 const liveAnnouncer = document.getElementById('liveAnnouncer');
@@ -319,7 +318,8 @@ function getInfoCards() {
   return [
     { card: transicaoCard, triggerBtn: avisoTransicaoBtn },
     { card: privacidadeCard, triggerBtn: privacidadeBtn },
-    { card: sobreCard, triggerBtn: sobreBtn }
+    { card: sobreCard, triggerBtn: sobreBtn },
+    { card: faqCard, triggerBtn: faqBtn }
   ];
 }
 
@@ -413,6 +413,38 @@ function abrirSobre() {
 
 function fecharSobreManual() {
   fecharCardInformativo(sobreCard, sobreBtn, true);
+}
+
+function abrirFaq() {
+  if (!faqCard || !faqBtn || !closeFaqBtn) return;
+  if (helpInactivityTimer) {
+    clearTimeout(helpInactivityTimer);
+    helpInactivityTimer = null;
+  }
+  if (transicaoAutoCloseTimer) {
+    clearTimeout(transicaoAutoCloseTimer);
+    transicaoAutoCloseTimer = null;
+  }
+  pararFala();
+
+  getInfoCards().forEach(({ card: otherCard, triggerBtn: otherBtn }) => {
+    if (otherCard && otherBtn && otherCard !== faqCard && otherCard.classList.contains('visible')) {
+      otherCard.classList.remove('visible');
+      otherCard.setAttribute('aria-hidden', 'true');
+      otherBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  isHelpOpen = true;
+  faqCard.classList.add('visible');
+  faqCard.setAttribute('aria-hidden', 'false');
+  faqBtn.setAttribute('aria-expanded', 'true');
+  announce('Perguntas frequentes abertas. Selecione uma pergunta para expandir a resposta.');
+  setTimeout(() => closeFaqBtn.focus(), 60);
+}
+
+function fecharFaqManual() {
+  fecharCardInformativo(faqCard, faqBtn, true);
 }
 
 function formatarDescricaoTrecho(bairroNome, rua) {
@@ -1297,6 +1329,46 @@ if (sobreBtn && sobreCard && closeSobreBtn) {
     e.stopPropagation();
     if (transicaoAutoCloseTimer) agendarFechamentoCard(sobreCard, sobreBtn, 25000);
   });
+}
+
+if (faqBtn && faqCard && closeFaqBtn) {
+  faqBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    abrirFaq();
+  });
+
+  closeFaqBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    fecharFaqManual();
+  });
+
+  faqCard.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+
+  if (faqBody) {
+    const faqItems = faqBody.querySelectorAll('.faq-item');
+    faqItems.forEach((item) => {
+      item.addEventListener('toggle', () => {
+        if (!item.open) {
+          if (!Array.from(faqItems).some((el) => el.open)) {
+            pararFala();
+          }
+          return;
+        }
+        faqItems.forEach((other) => {
+          if (other !== item && other.open) other.open = false;
+        });
+        pararFala();
+        if (isVoiceOutputEnabled && 'speechSynthesis' in window) {
+          const qText = item.querySelector('.faq-question')?.textContent?.replace(/\s+/g, ' ').trim() || '';
+          const aText = item.querySelector('.faq-answer')?.textContent?.replace(/\s+/g, ' ').trim() || '';
+          const textoFala = `${qText} ${aText}`.replace(/\(\?\)/g, 'de interrogação').trim();
+          if (textoFala) falarTexto(textoFala);
+        }
+      });
+    });
+  }
 }
 
 if (copyEmailBtn && copyEmailText) {

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://buscacepimbe.novocep.workers.dev/sitemap.xml
