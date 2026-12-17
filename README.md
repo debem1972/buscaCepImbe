@@ -47,7 +47,7 @@ Aplicação web leve, interativa e offline para localização rápida dos **novo
     - *Leitura em voz alta (`speechSynthesis`):* funciona offline **quando o sistema operacional/navegador possui uma voz `pt-BR` instalada localmente**; caso utilize vozes remotas em nuvem, dependerá de conexão.
 - **Conforto visual:** Suporte a `@media (prefers-reduced-motion: reduce)` respeitando a preferência de movimento reduzido do sistema operacional.
 - **SEO Técnico:** Metadados (`description`, `robots`, Open Graph, Twitter Card), dados estruturados `JSON-LD` (`schema.org/WebApplication` e `Place` para Imbé/RS) e índice semântico de bairros e faixas de CEP para indexação em buscadores.
-- **Consulta ao Documento Original:** Botão **📄 PDF Oficial** no painel de ajuda (`?`) para download/abertura direta da tabela oficial em PDF (`Novos_CEPs_Imbe_Contaltec.pdf`).
+- **Consulta ao Documento Original:** Botão **📄 PDF Oficial** no painel de ajuda (`?`) para download/abertura direta da tabela oficial dos Correios em PDF (`Guia CEP Imbé - Correios.pdf`).
 - **Transparência e LGPD:** Botão **🔒 Privacidade** no painel de ajuda (`?`) exibindo o card informativo (com suporte a leitura em voz alta e fechamento por `Esc`/clique fora) esclarecendo que não há coleta/armazenamento de dados, nem gravação de áudio pelo aplicativo.
 - **Sobre o Autor e Contato:** Botão **👤 Sobre mim** no painel de ajuda (`?`) apresentando a motivação do projeto e canais diretos de feedback (e-mail com cópia em um clique, GitHub e LinkedIn).
 
@@ -85,7 +85,7 @@ buscaCepImbe/
 │   └── app.js                           # Lógica do mapa, busca, acessibilidade, voz e PWA
 ├── icons/                               # Ícones PWA (32px, 180px, 192px, 512px) e ícones de contato
 ├── docs/
-│   ├── Novos_CEPs_Imbe_Contaltec.pdf    # Tabela oficial de novos CEPs
+│   ├── Guia CEP Imbé - Correios.pdf     # Guia oficial de novos CEPs dos Correios
 │   ├── ficha_tecnica_projeto.md         # Ficha técnica e métricas de engenharia de software
 │   └── funcionamento_motor_de_busca.md  # Documentação técnica do motor de busca
 ├── LICENSE                              # Licença MIT do projeto

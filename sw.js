@@ -15,7 +15,7 @@ const ASSETS_TO_CACHE = [
   './icons/at-solid-full.svg',
   './icons/github-brands-solid-full.svg',
   './icons/linkedin-brands-solid-full.svg',
-  './docs/Novos_CEPs_Imbe_Contaltec.pdf'
+  './docs/Guia%20CEP%20Imb%C3%A9%20-%20Correios.pdf'
 ];
 
 self.addEventListener('install', (event) => {
